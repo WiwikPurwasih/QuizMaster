@@ -246,6 +246,7 @@ function App() {
   <StatCard
     ikon="📚"
     judul="Total Soal"
+    tampilStatus={true}
     jumlah={soal.length}
     warna="pink"
   />

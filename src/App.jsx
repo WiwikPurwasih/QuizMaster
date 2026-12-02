@@ -6,6 +6,38 @@ function App() {
   const [soal, setSoal] = useState([]);
   const [editId, setEditId] = useState(null);
 
+  const [sesiGame, setSesiGame] = useState([
+    {
+      id: 1,
+      nama: "Kuis Informatika Seru",
+      kategori: "Informatika",
+      pemain: 12,
+      status: "Berlangsung",
+    },
+    {
+      id: 2,
+      nama: "Tantangan Matematika",
+      kategori: "Matematika",
+      pemain: 20,
+      status: "Selesai",
+    },
+    {
+      id: 3,
+      nama: "Kuis Pengetahuan Umum",
+      kategori: "Pengetahuan Umum",
+      pemain: 0,
+      status: "Terjadwal",
+    },
+  ]);
+
+  const [daftarKuis, setDaftarKuis] = useState([]);
+  const [formKuis, setFormKuis] = useState({
+    nama: "",
+    kategori: "Informatika",
+    durasi: 15,
+  });
+  const [soalTerpilih, setSoalTerpilih] = useState([]);
+
   const [form, setForm] = useState({
     kategori: "Informatika",
     pertanyaan: "",
@@ -16,7 +48,13 @@ function App() {
     benar: "a",
   });
 
-  const menuItems = ["Dashboard", "Bank Soal", "Tambah Soal", "Kategori"];
+  const menuItems = [
+    "Dashboard",
+    "Bank Soal",
+    "Kategori",
+    "Sesi Game",
+    "Buat Kuis",
+  ];
 
   const kategori = [
     "Informatika",
@@ -24,6 +62,8 @@ function App() {
     "Bahasa Indonesia",
     "Pengetahuan Umum",
   ];
+
+  const ikonMenu = ["🏠", "📚", "📂", "🎮", "📝"];
 
   const resetForm = () => {
     setForm({
@@ -74,6 +114,68 @@ function App() {
   const hapusSoal = (id) => {
     if (window.confirm("Yakin ingin menghapus soal ini?")) {
       setSoal(soal.filter((item) => item.id !== id));
+      setSoalTerpilih(soalTerpilih.filter((item) => item !== id));
+    }
+  };
+
+  const ubahStatus = (id) => {
+    setSesiGame(
+      sesiGame.map((sesi) =>
+        sesi.id === id
+          ? {
+              ...sesi,
+              status: sesi.status === "Berlangsung" ? "Selesai" : "Berlangsung",
+            }
+          : sesi,
+      ),
+    );
+  };
+
+  const tambahSoalBaru = () => {
+    resetForm();
+    setMenu("Tambah Soal");
+  };
+
+  const pilihSoal = (id) => {
+    if (soalTerpilih.includes(id)) {
+      setSoalTerpilih(soalTerpilih.filter((item) => item !== id));
+    } else {
+      setSoalTerpilih([...soalTerpilih, id]);
+    }
+  };
+
+  const simpanKuis = (e) => {
+    e.preventDefault();
+
+    if (soalTerpilih.length === 0) {
+      alert("Pilih minimal satu soal untuk membuat kuis!");
+      return;
+    }
+
+    const kuisBaru = {
+      id: Date.now(),
+      nama: formKuis.nama,
+      kategori: formKuis.kategori,
+      durasi: formKuis.durasi,
+      jumlahSoal: soalTerpilih.length,
+      soal: [...soalTerpilih],
+    };
+
+    setDaftarKuis([...daftarKuis, kuisBaru]);
+
+    setFormKuis({
+      nama: "",
+      kategori: "Informatika",
+      durasi: 15,
+    });
+    setSoalTerpilih([]);
+
+    alert("Kuis berhasil dibuat! 💗");
+  };
+
+  const hapusKuis = (id) => {
+    if (window.confirm("Yakin ingin menghapus kuis ini?")) {
+      setDaftarKuis(daftarKuis.filter((kuis) => kuis.id !== id));
     }
   };
 
@@ -92,11 +194,11 @@ function App() {
             key={item}
             className={`menu-item ${menu === item ? "active" : ""}`}
             onClick={() => {
-              if (item !== "Tambah Soal") resetForm();
+              resetForm();
               setMenu(item);
             }}
           >
-            {["🏠", "📚", "➕", "📂"][index]}
+            {ikonMenu[index]}
             <span>{item}</span>
           </button>
         ))}
@@ -113,9 +215,10 @@ function App() {
       <main className="main-content">
         <header className="topbar">
           <div>
-            <h2>{menu}</h2>
+            <h2>{menu === "Tambah Soal" ? "Bank Soal" : menu}</h2>
             <p>Selamat datang di QuizMaster! 💗</p>
           </div>
+
           <div className="admin-profile">
             <span>🔔</span>
             <span>👩🏻‍💻</span>
@@ -131,9 +234,7 @@ function App() {
                   Kelola soal dan buat kegiatan belajar menjadi lebih
                   menyenangkan.
                 </p>
-                <button onClick={() => setMenu("Tambah Soal")}>
-                  + Tambah Soal
-                </button>
+                <button onClick={tambahSoalBaru}>+ Tambah Soal</button>
               </div>
               <div className="welcome-emoji">📚✨</div>
             </section>
@@ -146,20 +247,25 @@ function App() {
                 <p>Total Soal</p>
                 <h2>{soal.length}</h2>
               </div>
+
               <div className="stat-card purple">
                 <span>📂</span>
                 <p>Total Kategori</p>
                 <h2>{kategori.length}</h2>
               </div>
+
               <div className="stat-card peach">
                 <span>🎮</span>
-                <p>Total Kuis</p>
-                <h2>24</h2>
+                <p>Total Sesi Game</p>
+                <h2>{sesiGame.length}</h2>
               </div>
+
               <div className="stat-card blue">
                 <span>👩‍🎓</span>
                 <p>Total Pemain</p>
-                <h2>48</h2>
+                <h2>
+                  {sesiGame.reduce((total, sesi) => total + sesi.pemain, 0)}
+                </h2>
               </div>
             </section>
 
@@ -171,6 +277,7 @@ function App() {
                 </div>
                 <span>🌷</span>
               </div>
+
               <div className="activity">
                 <span className="activity-icon">➕</span>
                 <div>
@@ -178,6 +285,7 @@ function App() {
                   <p>Mulai tambahkan soal pertamamu.</p>
                 </div>
               </div>
+
               <div className="activity">
                 <span className="activity-icon">💡</span>
                 <div>
@@ -252,6 +360,7 @@ function App() {
                 >
                   Batal
                 </button>
+
                 <button type="submit">
                   💗 {editId !== null ? "Simpan Perubahan" : "Simpan Soal"}
                 </button>
@@ -267,14 +376,8 @@ function App() {
                 <h3>Bank Soal 📚</h3>
                 <p>Daftar pertanyaan yang sudah dibuat.</p>
               </div>
-              <button
-                onClick={() => {
-                  resetForm();
-                  setMenu("Tambah Soal");
-                }}
-              >
-                + Tambah Soal
-              </button>
+
+              <button onClick={tambahSoalBaru}>+ Tambah Soal</button>
             </div>
 
             {soal.length === 0 ? (
@@ -315,6 +418,7 @@ function App() {
           <section className="content-card">
             <h3>Kategori Pelajaran 📂</h3>
             <p>Daftar kategori soal QuizMaster.</p>
+
             <div className="category-grid">
               {kategori.map((item, index) => (
                 <div className="stat-card pink" key={item}>
@@ -324,6 +428,197 @@ function App() {
               ))}
             </div>
           </section>
+        )}
+
+        {menu === "Sesi Game" && (
+          <section className="content-card">
+            <div className="card-heading">
+              <div>
+                <h3>🎮 Sesi Game</h3>
+                <p>Kelola dan pantau sesi permainan kuis.</p>
+              </div>
+              <span>🌸</span>
+            </div>
+
+            <section className="stats">
+              <div className="stat-card pink">
+                <span>🎮</span>
+                <p>Total Sesi</p>
+                <h2>{sesiGame.length}</h2>
+              </div>
+
+              <div className="stat-card purple">
+                <span>▶️</span>
+                <p>Berlangsung</p>
+                <h2>
+                  {sesiGame.filter((s) => s.status === "Berlangsung").length}
+                </h2>
+              </div>
+
+              <div className="stat-card peach">
+                <span>👩‍🎓</span>
+                <p>Total Pemain</p>
+                <h2>{sesiGame.reduce((total, s) => total + s.pemain, 0)}</h2>
+              </div>
+
+              <div className="stat-card blue">
+                <span>✅</span>
+                <p>Selesai</p>
+                <h2>{sesiGame.filter((s) => s.status === "Selesai").length}</h2>
+              </div>
+            </section>
+
+            <h3 className="section-title">Daftar Sesi Permainan</h3>
+
+            <div className="question-list">
+              {sesiGame.map((sesi) => (
+                <div className="question-item" key={sesi.id}>
+                  <div>
+                    <strong>{sesi.nama}</strong>
+                    <p>Kategori: {sesi.kategori}</p>
+                    <p>Jumlah pemain: {sesi.pemain} orang</p>
+                    <p>Status: {sesi.status}</p>
+                  </div>
+
+                  <div className="form-actions">
+                    <button
+                      onClick={() => ubahStatus(sesi.id)}
+                      disabled={sesi.status === "Selesai"}
+                    >
+                      {sesi.status === "Selesai"
+                        ? "Sudah Selesai"
+                        : sesi.status === "Berlangsung"
+                          ? "Selesaikan"
+                          : "Mulai Game"}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {menu === "Buat Kuis" && (
+          <>
+            <section className="content-card">
+              <h3>📝 Buat Kuis Baru</h3>
+              <p>Buat kuis dengan memilih soal yang sudah tersedia.</p>
+
+              <form className="question-form" onSubmit={simpanKuis}>
+                <label>Nama Kuis</label>
+                <input
+                  type="text"
+                  placeholder="Contoh: Kuis Informatika Seru"
+                  value={formKuis.nama}
+                  onChange={(e) =>
+                    setFormKuis({ ...formKuis, nama: e.target.value })
+                  }
+                  required
+                />
+
+                <label>Kategori Kuis</label>
+                <select
+                  value={formKuis.kategori}
+                  onChange={(e) =>
+                    setFormKuis({ ...formKuis, kategori: e.target.value })
+                  }
+                >
+                  {kategori.map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
+                </select>
+
+                <label>Durasi Kuis (menit)</label>
+                <input
+                  type="number"
+                  min="1"
+                  value={formKuis.durasi}
+                  onChange={(e) =>
+                    setFormKuis({ ...formKuis, durasi: e.target.value })
+                  }
+                  required
+                />
+
+                <h3 className="section-title">Pilih Soal Kuis</h3>
+
+                {soal.length === 0 ? (
+                  <p>
+                    Belum ada soal di Bank Soal. Tambahkan soal terlebih dahulu.
+                  </p>
+                ) : (
+                  <div className="question-list">
+                    {soal.map((item, index) => (
+                      <label
+                        key={item.id}
+                        className="question-item"
+                        style={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: "12px",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={soalTerpilih.includes(item.id)}
+                          onChange={() => pilihSoal(item.id)}
+                          style={{ width: "18px", marginTop: "4px" }}
+                        />
+                        <span>
+                          <strong>
+                            {index + 1}. {item.pertanyaan}
+                          </strong>
+                          <p>Kategori: {item.kategori}</p>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+
+                <p style={{ marginTop: "15px" }}>
+                  Soal dipilih: <strong>{soalTerpilih.length}</strong>
+                </p>
+
+                <div className="form-actions">
+                  <button type="submit" disabled={soal.length === 0}>
+                    💗 Simpan Kuis
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            <section className="content-card">
+              <h3>📋 Daftar Kuis</h3>
+              <p>Kumpulan kuis yang sudah kamu buat.</p>
+
+              {daftarKuis.length === 0 ? (
+                <p style={{ marginTop: "15px" }}>Belum ada kuis yang dibuat.</p>
+              ) : (
+                <div className="question-list">
+                  {daftarKuis.map((kuis) => (
+                    <div className="question-item" key={kuis.id}>
+                      <div>
+                        <strong>{kuis.nama}</strong>
+                        <p>Kategori: {kuis.kategori}</p>
+                        <p>Durasi: {kuis.durasi} menit</p>
+                        <p>Jumlah soal: {kuis.jumlahSoal}</p>
+                      </div>
+
+                      <div className="form-actions">
+                        <button
+                          type="button"
+                          className="cancel-button"
+                          onClick={() => hapusKuis(kuis.id)}
+                        >
+                          🗑️ Hapus
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </>
         )}
       </main>
     </div>

@@ -1,20 +1,36 @@
-
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import "./App.css";
 
 function App() {
-  const [menu, setMenu] = useState("Dashboard");
+  const [halaman, setHalaman] = useState("dashboard");
+
+  const menuItems = [
+    { id: "dashboard", label: "Dashboard", icon: "🏠" },
+    { id: "bank", label: "Bank Soal", icon: "📚" },
+    { id: "tambah", label: "Tambah Soal", icon: "➕" },
+    { id: "kategori", label: "Kategori", icon: "📂" },
+    { id: "kelas", label: "Kelas & Siswa", icon: "👩‍🎓" },
+    { id: "sesi", label: "Sesi Game", icon: "🎮" },
+    { id: "buat", label: "Buat Kuis", icon: "📝" },
+    { id: "laporan", label: "Laporan", icon: "📊" },
+  ];
+
   const [soal, setSoal] = useState([]);
   const [editId, setEditId] = useState(null);
 
-  // DATA KELAS
+  const [kategori, setKategori] = useState([
+    "Informatika",
+    "Matematika",
+    "Bahasa Indonesia",
+    "Pengetahuan Umum",
+  ]);
+
   const [kelas, setKelas] = useState([
     { id: 1, nama: "X IPA 1", tingkat: "10", kode: "KLS-4M8" },
     { id: 2, nama: "XI IPA 2", tingkat: "11", kode: "KLS-7Q2" },
     { id: 3, nama: "XI IPA 1", tingkat: "11", kode: "KLS-9T5" },
   ]);
 
-  // DATA SISWA
   const [siswa, setSiswa] = useState([
     { id: 1, nama: "Rara Anggraini", nis: "20261040", kelasId: 2 },
     { id: 2, nama: "Dimas Saputra", nis: "20261041", kelasId: 2 },
@@ -24,21 +40,7 @@ function App() {
   ]);
 
   const [kelasAktif, setKelasAktif] = useState(2);
-  const [formKelas, setFormKelas] = useState({
-    nama: "",
-    tingkat: "10",
-  });
-  const [formSiswa, setFormSiswa] = useState({
-    nama: "",
-    nis: "",
-  });
 
-  const [tampilFormKelas, setTampilFormKelas] = useState(false);
-  const [tampilFormSiswa, setTampilFormSiswa] = useState(false);
-  const [editKelasId, setEditKelasId] = useState(null);
-  const [editSiswaId, setEditSiswaId] = useState(null);
-
-  // DATA SESI GAME
   const [sesiGame, setSesiGame] = useState([
     {
       id: 1,
@@ -63,16 +65,8 @@ function App() {
     },
   ]);
 
-  // DATA KUIS
   const [daftarKuis, setDaftarKuis] = useState([]);
-  const [formKuis, setFormKuis] = useState({
-    nama: "",
-    kategori: "Informatika",
-    durasi: 15,
-  });
-  const [soalTerpilih, setSoalTerpilih] = useState([]);
 
-  // FORM SOAL
   const [form, setForm] = useState({
     kategori: "Informatika",
     pertanyaan: "",
@@ -83,44 +77,115 @@ function App() {
     benar: "a",
   });
 
-  // MENU UTAMA
-  const menuItems = [
-    "Dashboard",
-    "Bank Soal",
-    "Tambah Soal",
-    "Kategori",
-    "Kelas & Siswa",
-    "Sesi Game",
-    "Buat Kuis",
-  ];
+  const [formKuis, setFormKuis] = useState({
+    nama: "",
+    kategori: "Informatika",
+    durasi: 15,
+  });
 
-  const ikonMenu = [
-    "🏠",
-    "📚",
-    "➕",
-    "📂",
-    "👩‍🎓",
-    "🎮",
-    "📝",
-  ];
+  const [soalTerpilih, setSoalTerpilih] = useState([]);
 
-  const kategori = [
-    "Informatika",
-    "Matematika",
-    "Bahasa Indonesia",
-    "Pengetahuan Umum",
-  ];
+  const [hasilKuis] = useState([
+    {
+      id: 1,
+      nama: "Rara Anggraini",
+      kelas: "XI IPA 2",
+      kuis: "Kuis Informatika Seru",
+      nilai: 90,
+      benar: 9,
+      total: 10,
+      tanggal: "2026-12-01",
+    },
+    {
+      id: 2,
+      nama: "Dimas Saputra",
+      kelas: "XI IPA 2",
+      kuis: "Kuis Informatika Seru",
+      nilai: 80,
+      benar: 8,
+      total: 10,
+      tanggal: "2026-12-01",
+    },
+    {
+      id: 3,
+      nama: "Salsabila Putri",
+      kelas: "XI IPA 2",
+      kuis: "Tantangan Matematika",
+      nilai: 70,
+      benar: 7,
+      total: 10,
+      tanggal: "2026-12-01",
+    },
+    {
+      id: 4,
+      nama: "Fajar Ramadhan",
+      kelas: "XI IPA 2",
+      kuis: "Kuis Informatika Seru",
+      nilai: 60,
+      benar: 6,
+      total: 10,
+      tanggal: "2026-12-02",
+    },
+    {
+      id: 5,
+      nama: "Andi Pratama",
+      kelas: "X IPA 1",
+      kuis: "Tantangan Matematika",
+      nilai: 100,
+      benar: 10,
+      total: 10,
+      tanggal: "2026-12-02",
+    },
+  ]);
 
-  const kelasDipilih = kelas.find(
-    (item) => item.id === kelasAktif
-  );
+  const [filterKelas, setFilterKelas] = useState("Semua Kelas");
+  const [filterKuis, setFilterKuis] = useState("Semua Kuis");
 
-  const siswaKelas = siswa.filter(
-    (item) => item.kelasId === kelasAktif
-  );
+  const kelasDipilih = kelas.find((item) => item.id === kelasAktif);
+  const siswaKelas = siswa.filter((item) => item.kelasId === kelasAktif);
 
-  // FUNGSI SOAL
-  const resetForm = () => {
+  const laporanTampil = useMemo(() => {
+    return hasilKuis.filter(
+      (item) =>
+        (filterKelas === "Semua Kelas" || item.kelas === filterKelas) &&
+        (filterKuis === "Semua Kuis" || item.kuis === filterKuis),
+    );
+  }, [hasilKuis, filterKelas, filterKuis]);
+
+  const rataRata = laporanTampil.length
+    ? Math.round(
+        laporanTampil.reduce((total, item) => total + item.nilai, 0) /
+          laporanTampil.length,
+      )
+    : 0;
+
+  const nilaiTertinggi = laporanTampil.length
+    ? Math.max(...laporanTampil.map((item) => item.nilai))
+    : 0;
+
+  const jumlahLulus = laporanTampil.filter((item) => item.nilai >= 75).length;
+
+  const jumlahTidakLulus = laporanTampil.length - jumlahLulus;
+
+  const pindahHalaman = (id) => {
+    setHalaman(id);
+  };
+
+  const simpanSoal = (e) => {
+    e.preventDefault();
+
+    if (editId !== null) {
+      setSoal(
+        soal.map((item) =>
+          item.id === editId ? { ...form, id: editId } : item,
+        ),
+      );
+      alert("Soal berhasil diperbarui!");
+    } else {
+      setSoal([...soal, { ...form, id: Date.now() }]);
+      alert("Soal berhasil ditambahkan!");
+    }
+
     setForm({
       kategori: "Informatika",
       pertanyaan: "",
@@ -130,86 +195,131 @@ function App() {
       d: "",
       benar: "a",
     });
+
     setEditId(null);
+    setHalaman("bank");
   };
 
-  const simpanSoal = (e) => {
-    e.preventDefault();
-
-    if (editId !== null) {
-      setSoal(
-        soal.map((item) =>
-          item.id === editId
-            ? { ...form, id: editId }
-            : item
-        )
-      );
-      alert("Soal berhasil diperbarui!");
-    } else {
-      setSoal([
-        ...soal,
-        { ...form, id: Date.now() },
-      ]);
-      alert("Soal berhasil disimpan!");
-    }
-
-    resetForm();
-    setMenu("Bank Soal");
-  };
-
-  const mulaiEdit = (item) => {
+  const editSoal = (item) => {
     setForm({ ...item });
     setEditId(item.id);
-    setMenu("Tambah Soal");
+    setHalaman("tambah");
   };
 
   const hapusSoal = (id) => {
     if (window.confirm("Yakin ingin menghapus soal ini?")) {
       setSoal(soal.filter((item) => item.id !== id));
-      setSoalTerpilih(
-        soalTerpilih.filter((item) => item !== id)
-      );
+      setSoalTerpilih(soalTerpilih.filter((item) => item !== id));
     }
   };
 
-  const tambahSoalBaru = () => {
-    resetForm();
-    setMenu("Tambah Soal");
+  const tambahKategori = () => {
+    const nama = window.prompt("Masukkan nama kategori baru:");
+    if (nama && nama.trim()) {
+      if (kategori.includes(nama.trim())) {
+        alert("Kategori sudah tersedia!");
+        return;
+      }
+      setKategori([...kategori, nama.trim()]);
+    }
   };
 
-  // FUNGSI SESI GAME
+  const hapusKategori = (nama) => {
+    if (window.confirm(`Hapus kategori ${nama}?`)) {
+      setKategori(kategori.filter((item) => item !== nama));
+    }
+  };
+
+  const tambahKelas = () => {
+    const nama = window.prompt("Masukkan nama kelas:");
+    if (!nama || !nama.trim()) return;
+
+    const tingkat = window.prompt("Masukkan tingkat kelas (10, 11, atau 12):");
+    if (!tingkat) return;
+
+    const dataBaru = {
+      id: Date.now(),
+      nama: nama.trim(),
+      tingkat,
+      kode: "KLS-" + Math.random().toString(36).substring(2, 5).toUpperCase(),
+    };
+
+    setKelas([...kelas, dataBaru]);
+    setKelasAktif(dataBaru.id);
+  };
+
+  const hapusKelas = (id) => {
+    if (window.confirm("Hapus kelas beserta seluruh siswanya?")) {
+      setKelas(kelas.filter((item) => item.id !== id));
+      setSiswa(siswa.filter((item) => item.kelasId !== id));
+
+      if (kelasAktif === id) {
+        const kelasLain = kelas.find((item) => item.id !== id);
+        setKelasAktif(kelasLain ? kelasLain.id : null);
+      }
+    }
+  };
+
+  const tambahSiswa = () => {
+    if (!kelasAktif) {
+      alert("Pilih kelas terlebih dahulu!");
+      return;
+    }
+
+    const nama = window.prompt("Masukkan nama siswa:");
+    if (!nama || !nama.trim()) return;
+
+    const nis = window.prompt("Masukkan NIS siswa:");
+    if (!nis || !nis.trim()) return;
+
+    if (siswa.some((item) => item.nis === nis.trim())) {
+      alert("NIS sudah digunakan!");
+      return;
+    }
+
+    setSiswa([
+      ...siswa,
+      {
+        id: Date.now(),
+        nama: nama.trim(),
+        nis: nis.trim(),
+        kelasId: kelasAktif,
+      },
+    ]);
+  };
+
+  const hapusSiswa = (id) => {
+    if (window.confirm("Yakin ingin menghapus siswa ini?")) {
+      setSiswa(siswa.filter((item) => item.id !== id));
+    }
+  };
+
   const ubahStatus = (id) => {
     setSesiGame(
-      sesiGame.map((sesi) =>
-        sesi.id === id
+      sesiGame.map((item) =>
+        item.id === id
           ? {
-              ...sesi,
-              status:
-                sesi.status === "Berlangsung"
-                  ? "Selesai"
-                  : "Berlangsung",
+              ...item,
+              status: item.status === "Berlangsung" ? "Selesai" : "Berlangsung",
             }
-          : sesi
-      )
+          : item,
+      ),
     );
   };
 
-  // FUNGSI BUAT KUIS
   const pilihSoal = (id) => {
-    if (soalTerpilih.includes(id)) {
-      setSoalTerpilih(
-        soalTerpilih.filter((item) => item !== id)
-      );
-    } else {
-      setSoalTerpilih([...soalTerpilih, id]);
-    }
+    setSoalTerpilih((sebelumnya) =>
+      sebelumnya.includes(id)
+        ? sebelumnya.filter((item) => item !== id)
+        : [...sebelumnya, id],
+    );
   };
 
   const simpanKuis = (e) => {
     e.preventDefault();
 
     if (soalTerpilih.length === 0) {
-      alert("Pilih minimal satu soal untuk membuat kuis!");
+      alert("Pilih minimal satu soal!");
       return;
     }
 
@@ -224,6 +334,17 @@ function App() {
 
     setDaftarKuis([...daftarKuis, kuisBaru]);
 
+    setSesiGame([
+      ...sesiGame,
+      {
+        id: Date.now() + 1,
+        nama: formKuis.nama,
+        kategori: formKuis.kategori,
+        pemain: 0,
+        status: "Terjadwal",
+      },
+    ]);
+
     setFormKuis({
       nama: "",
       kategori: "Informatika",
@@ -231,152 +352,57 @@ function App() {
     });
 
     setSoalTerpilih([]);
-    alert("Kuis berhasil dibuat! 💗");
+    alert("Kuis berhasil dibuat!");
   };
 
   const hapusKuis = (id) => {
     if (window.confirm("Yakin ingin menghapus kuis ini?")) {
-      setDaftarKuis(
-        daftarKuis.filter((kuis) => kuis.id !== id)
-      );
+      setDaftarKuis(daftarKuis.filter((item) => item.id !== id));
     }
   };
 
-  // FUNGSI KELAS
-  const simpanKelas = (e) => {
-    e.preventDefault();
+  const eksporCSV = () => {
+    const header = [
+      "Nama Siswa",
+      "Kelas",
+      "Nama Kuis",
+      "Nilai",
+      "Jawaban Benar",
+      "Total Soal",
+      "Tanggal",
+    ];
 
-    if (editKelasId !== null) {
-      setKelas(
-        kelas.map((item) =>
-          item.id === editKelasId
-            ? { ...item, ...formKelas }
-            : item
-        )
-      );
-      alert("Kelas berhasil diperbarui!");
-    } else {
-      const kode =
-        "KLS-" +
-        Math.random()
-          .toString(36)
-          .substring(2, 5)
-          .toUpperCase();
+    const rows = laporanTampil.map((item) => [
+      item.nama,
+      item.kelas,
+      item.kuis,
+      item.nilai,
+      item.benar,
+      item.total,
+      item.tanggal,
+    ]);
 
-      const dataBaru = {
-        id: Date.now(),
-        ...formKelas,
-        kode,
-      };
+    const csv = [header, ...rows]
+      .map((row) =>
+        row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","),
+      )
+      .join("\n");
 
-      setKelas([...kelas, dataBaru]);
-      setKelasAktif(dataBaru.id);
-      alert("Kelas berhasil ditambahkan!");
-    }
-
-    setFormKelas({ nama: "", tingkat: "10" });
-    setEditKelasId(null);
-    setTampilFormKelas(false);
-  };
-
-  const editKelas = (item) => {
-    setFormKelas({
-      nama: item.nama,
-      tingkat: item.tingkat,
-    });
-    setEditKelasId(item.id);
-    setTampilFormKelas(true);
-  };
-
-  const hapusKelas = (id) => {
-    if (window.confirm("Hapus kelas beserta seluruh data siswanya?")) {
-      setKelas(
-        kelas.filter((item) => item.id !== id)
-      );
-
-      setSiswa(
-        siswa.filter((item) => item.kelasId !== id)
-      );
-
-      if (kelasAktif === id) {
-        const kelasLain = kelas.find(
-          (item) => item.id !== id
-        );
-
-        setKelasAktif(
-          kelasLain ? kelasLain.id : null
-        );
-      }
-    }
-  };
-
-  // FUNGSI SISWA
-  const simpanSiswa = (e) => {
-    e.preventDefault();
-
-    if (kelasAktif === null) {
-      alert("Pilih kelas terlebih dahulu!");
-      return;
-    }
-
-    const nisTerpakai = siswa.some(
-      (item) =>
-        item.nis === formSiswa.nis &&
-        item.id !== editSiswaId
-    );
-
-    if (nisTerpakai) {
-      alert("NIS sudah digunakan siswa lain!");
-      return;
-    }
-
-    if (editSiswaId !== null) {
-      setSiswa(
-        siswa.map((item) =>
-          item.id === editSiswaId
-            ? { ...item, ...formSiswa }
-            : item
-        )
-      );
-
-      alert("Data siswa berhasil diperbarui!");
-    } else {
-      setSiswa([
-        ...siswa,
-        {
-          id: Date.now(),
-          ...formSiswa,
-          kelasId: kelasAktif,
-        },
-      ]);
-
-      alert("Siswa berhasil ditambahkan!");
-    }
-
-    setFormSiswa({ nama: "", nis: "" });
-    setEditSiswaId(null);
-    setTampilFormSiswa(false);
-  };
-
-  const editSiswa = (item) => {
-    setFormSiswa({
-      nama: item.nama,
-      nis: item.nis,
+    const blob = new Blob(["\uFEFF" + csv], {
+      type: "text/csv;charset=utf-8;",
     });
 
-    setEditSiswaId(item.id);
-    setTampilFormSiswa(true);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "laporan-quizmaster.csv";
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
-  const hapusSiswa = (id) => {
-    if (window.confirm("Yakin ingin menghapus siswa ini?")) {
-      setSiswa(
-        siswa.filter((item) => item.id !== id)
-      );
-    }
-  };
+  const judulHalaman =
+    menuItems.find((item) => item.id === halaman)?.label || "Dashboard";
 
-  // TAMPILAN APLIKASI
   return (
     <div className="app">
       <aside className="sidebar">
@@ -387,24 +413,19 @@ function App() {
 
         <p className="menu-title">MENU UTAMA</p>
 
-        {menuItems.map((item, index) => (
+        {menuItems.map((item) => (
           <button
-            key={item}
-            className={`menu-item ${
-              menu === item ? "active" : ""
-            }`}
-            onClick={() => {
-              resetForm();
-              setMenu(item);
-            }}
+            key={item.id}
+            className={`menu-item ${halaman === item.id ? "active" : ""}`}
+            onClick={() => pindahHalaman(item.id)}
           >
-            {ikonMenu[index]}
-            <span>{item}</span>
+            <span>{item.icon}</span>
+            {item.label}
           </button>
         ))}
 
         <div className="sidebar-bottom">
-          <div className="user-avatar">W</div>
+          <div className="user-avatar">QA</div>
           <div>
             <strong>Quiz Admin</strong>
             <small>Administrator</small>
@@ -415,349 +436,319 @@ function App() {
       <main className="main-content">
         <header className="topbar">
           <div>
-            <h2>
-              {menu === "Tambah Soal"
-                ? "Bank Soal"
-                : menu}
-            </h2>
-            <p>Selamat datang di QuizMaster! 💗</p>
+            <h2>{judulHalaman}</h2>
+            <p>Selamat datang kembali di QuizMaster!</p>
           </div>
 
           <div className="admin-profile">
-            <span>🔔</span>
-            <span>👩🏻‍💻</span>
+            <span>🌷</span>
+            <strong>Quiz Admin</strong>
           </div>
         </header>
 
-        {/* DASHBOARD */}
-        {menu === "Dashboard" && (
-          <>
-            <section className="welcome-card">
+        {halaman === "dashboard" && (
+          <section>
+            <div className="welcome-card">
               <div>
                 <h1>Halo, Quiz Admin! 👋</h1>
                 <p>
-                  Kelola soal dan buat kegiatan belajar menjadi lebih
-                  menyenangkan.
+                  Kelola kuis pendidikan dan pantau aktivitas belajar dengan
+                  mudah.
                 </p>
-                <button onClick={tambahSoalBaru}>
-                  + Tambah Soal
+                <button onClick={() => setHalaman("buat")}>
+                  Mulai Buat Kuis
                 </button>
               </div>
+              <span className="welcome-emoji">📚</span>
+            </div>
 
-              <div className="welcome-emoji">📚✨</div>
-            </section>
+            <h3 className="section-title">Ringkasan Dashboard</h3>
 
-            <h3 className="section-title">
-              Ringkasan Dashboard
-            </h3>
-
-            <section className="stats">
+            <div className="stats">
               <div className="stat-card pink">
-                <span>📚</span>
+                <span>📝</span>
                 <p>Total Soal</p>
                 <h2>{soal.length}</h2>
               </div>
-
               <div className="stat-card purple">
                 <span>📂</span>
-                <p>Total Kategori</p>
+                <p>Kategori</p>
                 <h2>{kategori.length}</h2>
               </div>
-
               <div className="stat-card peach">
                 <span>🏫</span>
                 <p>Total Kelas</p>
                 <h2>{kelas.length}</h2>
               </div>
-
               <div className="stat-card blue">
                 <span>👩‍🎓</span>
                 <p>Total Siswa</p>
                 <h2>{siswa.length}</h2>
               </div>
-            </section>
+            </div>
 
-            <section className="content-card">
+            <div className="content-card">
               <div className="card-heading">
                 <div>
                   <h3>Aktivitas Terbaru</h3>
-                  <p>Informasi aktivitas QuizMaster</p>
+                  <p>Informasi aktivitas di QuizMaster.</p>
                 </div>
-                <span>🌷</span>
+                <span>✨</span>
               </div>
-
               <div className="activity">
-                <span className="activity-icon">🏫</span>
+                <span className="activity-icon">📚</span>
                 <div>
-                  <strong>Kelola kelas dan siswa</strong>
-                  <p>
-                    Atur kelas dan data siswa QuizMaster.
-                  </p>
+                  <strong>Bank Soal</strong>
+                  <p>{soal.length} soal tersedia saat ini.</p>
                 </div>
               </div>
-
-              <div className="activity">
-                <span className="activity-icon">💡</span>
-                <div>
-                  <strong>Belajar jadi lebih seru!</strong>
-                  <p>
-                    Buat kuis menarik untuk para pemain.
-                  </p>
-                </div>
-              </div>
-
               <div className="activity">
                 <span className="activity-icon">🎮</span>
                 <div>
-                  <strong>Kelola sesi game</strong>
-                  <p>
-                    Pantau kegiatan permainan kuis.
-                  </p>
+                  <strong>Sesi Game</strong>
+                  <p>{sesiGame.length} sesi game tercatat.</p>
                 </div>
               </div>
-            </section>
-          </>
+              <div className="activity">
+                <span className="activity-icon">👩‍🎓</span>
+                <div>
+                  <strong>Data Siswa</strong>
+                  <p>{siswa.length} siswa terdaftar.</p>
+                </div>
+              </div>
+            </div>
+          </section>
         )}
 
-        {/* KELAS DAN SISWA */}
-        {menu === "Kelas & Siswa" && (
-          <section className="kelas-page">
-            <div className="kelas-heading">
-              <h1>Kelas & Siswa</h1>
-              <p>
-                Kelola kelas dan data siswa yang mengikuti kegiatan kuis.
-              </p>
-            </div>
-
-            <div className="kelas-layout">
-              <div className="kelas-list-panel">
-                <div className="kelas-panel-heading">
-                  <h3>Kelas Saya</h3>
-
-                  <button
-                    onClick={() => {
-                      setFormKelas({
-                        nama: "",
-                        tingkat: "10",
-                      });
-                      setEditKelasId(null);
-                      setTampilFormKelas(true);
-                    }}
-                  >
-                    + Kelas
-                  </button>
+        {halaman === "tambah" && (
+          <section>
+            <div className="content-card">
+              <div className="card-heading">
+                <div>
+                  <h3>{editId ? "Edit Soal" : "Tambah Soal Baru"}</h3>
+                  <p>Lengkapi pertanyaan dan pilihan jawaban.</p>
                 </div>
+                <span>📝</span>
+              </div>
 
-                {kelas.map((item) => (
-                  <div
-                    key={item.id}
-                    className={`kelas-item ${
-                      kelasAktif === item.id
-                        ? "selected"
-                        : ""
-                    }`}
-                    onClick={() => {
-                      setKelasAktif(item.id);
-                      setTampilFormSiswa(false);
-                    }}
-                  >
-                    <div className="kelas-item-top">
-                      <strong>{item.nama}</strong>
-                      <span>
-                        {
-                          siswa.filter(
-                            (s) => s.kelasId === item.id
-                          ).length
-                        }{" "}
-                        siswa
-                      </span>
-                    </div>
+              <form className="question-form" onSubmit={simpanSoal}>
+                <label>Kategori</label>
+                <select
+                  value={form.kategori}
+                  onChange={(e) =>
+                    setForm({ ...form, kategori: e.target.value })
+                  }
+                  required
+                >
+                  {kategori.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
 
-                    <p>
-                      Kode bergabung: <b>{item.kode}</b>
-                    </p>
+                <label>Pertanyaan</label>
+                <textarea
+                  value={form.pertanyaan}
+                  onChange={(e) =>
+                    setForm({ ...form, pertanyaan: e.target.value })
+                  }
+                  placeholder="Masukkan pertanyaan..."
+                  required
+                />
 
-                    <div className="kelas-item-actions">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          editKelas(item);
-                        }}
-                      >
-                        Edit
-                      </button>
-
-                      <button
-                        className="hapus-mini"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          hapusKelas(item.id);
-                        }}
-                      >
-                        Hapus
-                      </button>
-                    </div>
+                {["a", "b", "c", "d"].map((opsi) => (
+                  <div key={opsi}>
+                    <label>Pilihan {opsi.toUpperCase()}</label>
+                    <input
+                      value={form[opsi]}
+                      onChange={(e) =>
+                        setForm({ ...form, [opsi]: e.target.value })
+                      }
+                      placeholder={`Masukkan pilihan ${opsi.toUpperCase()}`}
+                      required
+                    />
                   </div>
                 ))}
 
-                {kelas.length === 0 && (
-                  <p>
-                    Belum ada kelas. Silakan tambahkan kelas.
-                  </p>
-                )}
+                <label>Jawaban Benar</label>
+                <select
+                  value={form.benar}
+                  onChange={(e) => setForm({ ...form, benar: e.target.value })}
+                >
+                  {["a", "b", "c", "d"].map((opsi) => (
+                    <option key={opsi} value={opsi}>
+                      {opsi.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="form-actions">
+                  <button type="submit">
+                    {editId ? "Simpan Perubahan" : "Simpan Soal"}
+                  </button>
+                  <button
+                    type="button"
+                    className="cancel-button"
+                    onClick={() => {
+                      setEditId(null);
+                      setForm({
+                        kategori: "Informatika",
+                        pertanyaan: "",
+                        a: "",
+                        b: "",
+                        c: "",
+                        d: "",
+                        benar: "a",
+                      });
+                      setHalaman("bank");
+                    }}
+                  >
+                    Batal
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+        )}
+
+        {halaman === "bank" && (
+          <section>
+            <div className="content-card">
+              <div className="card-heading">
+                <div>
+                  <h3>Bank Soal</h3>
+                  <p>Daftar pertanyaan yang sudah dibuat.</p>
+                </div>
+                <button onClick={() => setHalaman("tambah")}>
+                  + Tambah Soal
+                </button>
               </div>
 
-              <div className="siswa-panel">
-                {tampilFormKelas && (
-                  <form
-                    className="data-form"
-                    onSubmit={simpanKelas}
-                  >
-                    <h3>
-                      {editKelasId !== null
-                        ? "Edit Kelas"
-                        : "Tambah Kelas"}
-                    </h3>
-
-                    <label>Nama Kelas</label>
-                    <input
-                      value={formKelas.nama}
-                      onChange={(e) =>
-                        setFormKelas({
-                          ...formKelas,
-                          nama: e.target.value,
-                        })
-                      }
-                      placeholder="Contoh: X IPA 1"
-                      required
-                    />
-
-                    <label>Tingkat</label>
-                    <select
-                      value={formKelas.tingkat}
-                      onChange={(e) =>
-                        setFormKelas({
-                          ...formKelas,
-                          tingkat: e.target.value,
-                        })
-                      }
-                    >
-                      <option value="10">10</option>
-                      <option value="11">11</option>
-                      <option value="12">12</option>
-                    </select>
-
-                    <div className="form-actions">
-                      <button
-                        type="button"
-                        className="cancel-button"
-                        onClick={() => {
-                          setTampilFormKelas(false);
-                          setEditKelasId(null);
-                        }}
-                      >
-                        Batal
-                      </button>
-
-                      <button type="submit">
-                        Simpan Kelas
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                {kelasDipilih ? (
-                  <>
-                    <div className="siswa-heading">
+              {soal.length === 0 ? (
+                <p className="empty-note">
+                  Belum ada soal. Silakan tambah soal.
+                </p>
+              ) : (
+                <div className="question-list">
+                  {soal.map((item, index) => (
+                    <div className="question-item" key={item.id}>
                       <div>
-                        <h2>{kelasDipilih.nama}</h2>
-                        <p>
-                          Tingkat {kelasDipilih.tingkat} ·{" "}
-                          {siswaKelas.length} siswa · Kode bergabung:{" "}
-                          <b>{kelasDipilih.kode}</b>
-                        </p>
+                        <span className="question-number">
+                          Soal {index + 1}
+                        </span>
+                        <h3>{item.pertanyaan}</h3>
+                        <small>Kategori: {item.kategori}</small>
+                        <p>A. {item.a}</p>
+                        <p>B. {item.b}</p>
+                        <p>C. {item.c}</p>
+                        <p>D. {item.d}</p>
+                        <strong>Jawaban: {item.benar.toUpperCase()}</strong>
+                      </div>
+                      <div className="form-actions">
+                        <button onClick={() => editSoal(item)}>Edit</button>
+                        <button
+                          className="cancel-button"
+                          onClick={() => hapusSoal(item.id)}
+                        >
+                          Hapus
+                        </button>
                       </div>
                     </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
 
-                    <div className="siswa-actions">
-                      <button
-                        onClick={() => editKelas(kelasDipilih)}
-                      >
-                        Edit Kelas
-                      </button>
+        {halaman === "kategori" && (
+          <section>
+            <div className="content-card">
+              <div className="card-heading">
+                <div>
+                  <h3>Kategori Soal</h3>
+                  <p>Kelola kategori pertanyaan kuis.</p>
+                </div>
+                <button onClick={tambahKategori}>+ Tambah Kategori</button>
+              </div>
 
+              <div className="category-grid">
+                {kategori.map((item) => (
+                  <div className="content-card" key={item}>
+                    <span>📚</span>
+                    <h3>{item}</h3>
+                    <button
+                      className="cancel-button"
+                      onClick={() => hapusKategori(item)}
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {halaman === "kelas" && (
+          <section className="class-page">
+            <div className="class-page-heading">
+              <h1>Kelas & Siswa</h1>
+              <p>Kelola data kelas dan siswa QuizMaster.</p>
+            </div>
+
+            <div className="class-layout">
+              <div className="class-list-panel">
+                <div className="class-list-heading">
+                  <h2>Daftar Kelas</h2>
+                  <button onClick={tambahKelas}>+ Tambah</button>
+                </div>
+
+                {kelas.map((item) => (
+                  <button
+                    key={item.id}
+                    className={`class-choice ${
+                      kelasAktif === item.id ? "selected" : ""
+                    }`}
+                    onClick={() => setKelasAktif(item.id)}
+                  >
+                    <div className="class-choice-top">
+                      <strong>{item.nama}</strong>
+                      <small>
+                        {siswa.filter((s) => s.kelasId === item.id).length}{" "}
+                        siswa
+                      </small>
+                    </div>
+                    <span className="class-code">
+                      Kode: <b>{item.kode}</b>
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="class-detail-panel">
+                {kelasDipilih ? (
+                  <>
+                    <div className="class-detail-heading">
+                      <h2>{kelasDipilih.nama}</h2>
+                      <p>
+                        Tingkat kelas: <strong>{kelasDipilih.tingkat}</strong>
+                      </p>
+                    </div>
+
+                    <div className="class-actions">
+                      <button onClick={tambahSiswa}>+ Tambah Siswa</button>
                       <button
-                        onClick={() => {
-                          setFormSiswa({
-                            nama: "",
-                            nis: "",
-                          });
-                          setEditSiswaId(null);
-                          setTampilFormSiswa(true);
-                        }}
+                        className="delete-class-button"
+                        onClick={() => hapusKelas(kelasDipilih.id)}
                       >
-                        + Tambah Siswa
+                        Hapus Kelas
                       </button>
                     </div>
 
-                    {tampilFormSiswa && (
-                      <form
-                        className="data-form"
-                        onSubmit={simpanSiswa}
-                      >
-                        <h3>
-                          {editSiswaId !== null
-                            ? "Edit Siswa"
-                            : "Tambah Siswa"}
-                        </h3>
-
-                        <label>Nama Siswa</label>
-                        <input
-                          value={formSiswa.nama}
-                          onChange={(e) =>
-                            setFormSiswa({
-                              ...formSiswa,
-                              nama: e.target.value,
-                            })
-                          }
-                          placeholder="Masukkan nama siswa"
-                          required
-                        />
-
-                        <label>NIS</label>
-                        <input
-                          value={formSiswa.nis}
-                          onChange={(e) =>
-                            setFormSiswa({
-                              ...formSiswa,
-                              nis: e.target.value,
-                            })
-                          }
-                          placeholder="Masukkan NIS"
-                          required
-                        />
-
-                        <div className="form-actions">
-                          <button
-                            type="button"
-                            className="cancel-button"
-                            onClick={() => {
-                              setTampilFormSiswa(false);
-                              setEditSiswaId(null);
-                            }}
-                          >
-                            Batal
-                          </button>
-
-                          <button type="submit">
-                            Simpan Siswa
-                          </button>
-                        </div>
-                      </form>
-                    )}
-
-                    <div className="table-wrapper">
-                      <table className="siswa-table">
+                    <div className="student-table-wrap">
+                      <table className="student-table">
                         <thead>
                           <tr>
                             <th>No</th>
@@ -766,468 +757,364 @@ function App() {
                             <th>Aksi</th>
                           </tr>
                         </thead>
-
                         <tbody>
-                          {siswaKelas.map((item, index) => (
-                            <tr key={item.id}>
-                              <td>{index + 1}</td>
-                              <td>
-                                <strong>{item.nama}</strong>
+                          {siswaKelas.length === 0 ? (
+                            <tr>
+                              <td colSpan="4" className="table-empty">
+                                Belum ada siswa di kelas ini.
                               </td>
-                              <td>{item.nis}</td>
-                              <td>
-                                <div className="table-actions">
+                            </tr>
+                          ) : (
+                            siswaKelas.map((item, index) => (
+                              <tr key={item.id}>
+                                <td>{index + 1}</td>
+                                <td className="student-name">{item.nama}</td>
+                                <td>{item.nis}</td>
+                                <td>
                                   <button
-                                    onClick={() => editSiswa(item)}
-                                  >
-                                    Edit
-                                  </button>
-
-                                  <button
-                                    className="hapus-mini"
-                                    onClick={() =>
-                                      hapusSiswa(item.id)
-                                    }
+                                    className="student-delete-button"
+                                    onClick={() => hapusSiswa(item.id)}
                                   >
                                     Hapus
                                   </button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
+                                </td>
+                              </tr>
+                            ))
+                          )}
                         </tbody>
                       </table>
-
-                      {siswaKelas.length === 0 && (
-                        <p className="empty-data">
-                          Belum ada siswa di kelas ini.
-                        </p>
-                      )}
                     </div>
+                    <p className="class-footnote">
+                      Jumlah siswa: {siswaKelas.length}
+                    </p>
                   </>
                 ) : (
-                  <div className="empty-data">
-                    <h3>Belum ada kelas yang dipilih</h3>
-                    <p>
-                      Silakan pilih atau tambahkan kelas terlebih dahulu.
-                    </p>
-                  </div>
+                  <p>
+                    Belum ada kelas. Silakan tambahkan kelas terlebih dahulu.
+                  </p>
                 )}
               </div>
             </div>
           </section>
         )}
 
-        {/* TAMBAH SOAL */}
-        {menu === "Tambah Soal" && (
-          <section className="content-card">
-            <h3>
-              {editId !== null
-                ? "Edit Soal ✏️"
-                : "Tambah Soal Baru 🌸"}
-            </h3>
-
-            <p>Masukkan pertanyaan dan pilihan jawaban.</p>
-
-            <form
-              className="question-form"
-              onSubmit={simpanSoal}
-            >
-              <label>Kategori Pelajaran</label>
-              <select
-                value={form.kategori}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    kategori: e.target.value,
-                  })
-                }
-              >
-                {kategori.map((item) => (
-                  <option key={item}>{item}</option>
-                ))}
-              </select>
-
-              <label>Pertanyaan</label>
-              <textarea
-                placeholder="Masukkan pertanyaan..."
-                value={form.pertanyaan}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    pertanyaan: e.target.value,
-                  })
-                }
-                required
-              />
-
-              <label>Pilihan Jawaban</label>
-
-              {["a", "b", "c", "d"].map((huruf) => (
-                <div className="answer-input" key={huruf}>
-                  <span>{huruf.toUpperCase()}</span>
-                  <input
-                    placeholder={`Jawaban ${huruf.toUpperCase()}`}
-                    value={form[huruf]}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        [huruf]: e.target.value,
-                      })
-                    }
-                    required
-                  />
+        {halaman === "sesi" && (
+          <section>
+            <div className="content-card">
+              <div className="card-heading">
+                <div>
+                  <h3>Sesi Game</h3>
+                  <p>Daftar aktivitas permainan kuis.</p>
                 </div>
-              ))}
-
-              <label>Jawaban Benar</label>
-              <select
-                value={form.benar}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    benar: e.target.value,
-                  })
-                }
-              >
-                {["a", "b", "c", "d"].map((huruf) => (
-                  <option key={huruf} value={huruf}>
-                    {huruf.toUpperCase()}
-                  </option>
-                ))}
-              </select>
-
-              <div className="form-actions">
-                <button
-                  type="button"
-                  className="cancel-button"
-                  onClick={() => {
-                    resetForm();
-                    setMenu("Bank Soal");
-                  }}
-                >
-                  Batal
-                </button>
-
-                <button type="submit">
-                  💗{" "}
-                  {editId !== null
-                    ? "Simpan Perubahan"
-                    : "Simpan Soal"}
-                </button>
-              </div>
-            </form>
-          </section>
-        )}
-
-        {/* BANK SOAL */}
-        {menu === "Bank Soal" && (
-          <section className="content-card">
-            <div className="card-heading">
-              <div>
-                <h3>Bank Soal 📚</h3>
-                <p>Daftar pertanyaan yang sudah dibuat.</p>
-              </div>
-
-              <button onClick={tambahSoalBaru}>
-                + Tambah Soal
-              </button>
-            </div>
-
-            {soal.length === 0 ? (
-              <p>
-                Belum ada soal. Silakan tambahkan soal terlebih dahulu.
-              </p>
-            ) : (
-              <div className="question-list">
-                {soal.map((item, index) => (
-                  <div className="question-item" key={item.id}>
-                    <div>
-                      <strong>
-                        {index + 1}. {item.pertanyaan}
-                      </strong>
-                      <p>Kategori: {item.kategori}</p>
-                      <p>A. {item.a}</p>
-                      <p>B. {item.b}</p>
-                      <p>C. {item.c}</p>
-                      <p>D. {item.d}</p>
-                      <p>
-                        Jawaban benar: {item.benar.toUpperCase()}
-                      </p>
-                    </div>
-
-                    <div className="form-actions">
-                      <button onClick={() => mulaiEdit(item)}>
-                        ✏️ Edit
-                      </button>
-
-                      <button
-                        className="cancel-button"
-                        onClick={() => hapusSoal(item.id)}
-                      >
-                        🗑️ Hapus
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* KATEGORI */}
-        {menu === "Kategori" && (
-          <section className="content-card">
-            <h3>Kategori Pelajaran 📂</h3>
-            <p>Daftar kategori soal QuizMaster.</p>
-
-            <div className="category-grid">
-              {kategori.map((item, index) => (
-                <div className="stat-card pink" key={item}>
-                  <span>
-                    {["💻", "🔢", "📖", "🌍"][index]}
-                  </span>
-                  <h3>{item}</h3>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* SESI GAME */}
-        {menu === "Sesi Game" && (
-          <section className="content-card">
-            <div className="card-heading">
-              <div>
-                <h3>🎮 Sesi Game</h3>
-                <p>Kelola dan pantau sesi permainan kuis.</p>
-              </div>
-              <span>🌸</span>
-            </div>
-
-            <section className="stats">
-              <div className="stat-card pink">
                 <span>🎮</span>
-                <p>Total Sesi</p>
-                <h2>{sesiGame.length}</h2>
               </div>
 
-              <div className="stat-card purple">
-                <span>▶️</span>
-                <p>Berlangsung</p>
-                <h2>
-                  {
-                    sesiGame.filter(
-                      (s) => s.status === "Berlangsung"
-                    ).length
-                  }
-                </h2>
-              </div>
-
-              <div className="stat-card peach">
-                <span>👩‍🎓</span>
-                <p>Total Pemain</p>
-                <h2>
-                  {sesiGame.reduce(
-                    (total, s) => total + s.pemain,
-                    0
-                  )}
-                </h2>
-              </div>
-
-              <div className="stat-card blue">
-                <span>✅</span>
-                <p>Selesai</p>
-                <h2>
-                  {
-                    sesiGame.filter(
-                      (s) => s.status === "Selesai"
-                    ).length
-                  }
-                </h2>
-              </div>
-            </section>
-
-            <h3 className="section-title">
-              Daftar Sesi Permainan
-            </h3>
-
-            <div className="question-list">
-              {sesiGame.map((sesi) => (
-                <div className="question-item" key={sesi.id}>
-                  <div>
-                    <strong>{sesi.nama}</strong>
-                    <p>Kategori: {sesi.kategori}</p>
-                    <p>Jumlah pemain: {sesi.pemain} orang</p>
-                    <p>Status: {sesi.status}</p>
+              {sesiGame.map((item) => (
+                <div className="activity" key={item.id}>
+                  <span className="activity-icon">🎯</span>
+                  <div style={{ flex: 1 }}>
+                    <strong>{item.nama}</strong>
+                    <p>
+                      {item.kategori} • {item.pemain} pemain
+                    </p>
+                    <small>Status: {item.status}</small>
                   </div>
-
-                  <div className="form-actions">
-                    <button
-                      onClick={() => ubahStatus(sesi.id)}
-                      disabled={sesi.status === "Selesai"}
-                    >
-                      {sesi.status === "Selesai"
-                        ? "Sudah Selesai"
-                        : sesi.status === "Berlangsung"
-                          ? "Selesaikan"
-                          : "Mulai Game"}
-                    </button>
-                  </div>
+                  <button onClick={() => ubahStatus(item.id)}>
+                    {item.status === "Berlangsung" ? "Akhiri" : "Mulai"}
+                  </button>
                 </div>
               ))}
             </div>
           </section>
         )}
 
-        {/* BUAT KUIS */}
-        {menu === "Buat Kuis" && (
-          <>
-            <section className="content-card">
-              <h3>📝 Buat Kuis Baru</h3>
-              <p>
-                Buat kuis dengan memilih soal yang sudah tersedia.
-              </p>
+        {halaman === "buat" && (
+          <section>
+            <div className="content-card">
+              <div className="card-heading">
+                <div>
+                  <h3>Buat Kuis Baru</h3>
+                  <p>Tentukan nama kuis dan pilih soal.</p>
+                </div>
+                <span>📝</span>
+              </div>
 
-              <form
-                className="question-form"
-                onSubmit={simpanKuis}
-              >
+              <form className="question-form" onSubmit={simpanKuis}>
                 <label>Nama Kuis</label>
                 <input
-                  type="text"
-                  placeholder="Contoh: Kuis Informatika Seru"
                   value={formKuis.nama}
                   onChange={(e) =>
-                    setFormKuis({
-                      ...formKuis,
-                      nama: e.target.value,
-                    })
+                    setFormKuis({ ...formKuis, nama: e.target.value })
                   }
+                  placeholder="Masukkan nama kuis"
                   required
                 />
 
-                <label>Kategori Kuis</label>
+                <label>Kategori</label>
                 <select
                   value={formKuis.kategori}
                   onChange={(e) =>
-                    setFormKuis({
-                      ...formKuis,
-                      kategori: e.target.value,
-                    })
+                    setFormKuis({ ...formKuis, kategori: e.target.value })
                   }
                 >
                   {kategori.map((item) => (
-                    <option key={item}>{item}</option>
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
                   ))}
                 </select>
 
-                <label>Durasi Kuis (menit)</label>
+                <label>Durasi (menit)</label>
                 <input
                   type="number"
                   min="1"
                   value={formKuis.durasi}
                   onChange={(e) =>
-                    setFormKuis({
-                      ...formKuis,
-                      durasi: e.target.value,
-                    })
+                    setFormKuis({ ...formKuis, durasi: e.target.value })
                   }
                   required
                 />
 
-                <h3 className="section-title">
-                  Pilih Soal Kuis
-                </h3>
-
+                <h3>Pilih Soal</h3>
                 {soal.length === 0 ? (
-                  <p>
-                    Belum ada soal di Bank Soal. Tambahkan soal terlebih dahulu.
+                  <p className="empty-note">
+                    Belum ada soal. Tambahkan soal terlebih dahulu.
                   </p>
                 ) : (
-                  <div className="question-list">
-                    {soal.map((item, index) => (
-                      <label
-                        key={item.id}
-                        className="question-item"
-                        style={{
-                          display: "flex",
-                          alignItems: "flex-start",
-                          gap: "12px",
-                          cursor: "pointer",
-                        }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={soalTerpilih.includes(item.id)}
-                          onChange={() => pilihSoal(item.id)}
-                          style={{
-                            width: "18px",
-                            marginTop: "4px",
-                          }}
-                        />
+                  soal.map((item) => (
+                    <label
+                      className="question-item quiz-select-item"
+                      key={item.id}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={soalTerpilih.includes(item.id)}
+                        onChange={() => pilihSoal(item.id)}
+                      />
+                      <span>{item.pertanyaan}</span>
+                    </label>
+                  ))
+                )}
 
-                        <span>
-                          <strong>
-                            {index + 1}. {item.pertanyaan}
-                          </strong>
-                          <p>Kategori: {item.kategori}</p>
-                        </span>
-                      </label>
+                <p className="selected-count">
+                  {soalTerpilih.length} soal dipilih
+                </p>
+
+                <button type="submit" disabled={soal.length === 0}>
+                  Simpan Kuis
+                </button>
+              </form>
+            </div>
+
+            <div className="content-card">
+              <h3>Kuis yang Dibuat</h3>
+              {daftarKuis.length === 0 ? (
+                <p className="empty-note">Belum ada kuis yang dibuat.</p>
+              ) : (
+                daftarKuis.map((item) => (
+                  <div className="activity" key={item.id}>
+                    <span className="activity-icon">📝</span>
+                    <div style={{ flex: 1 }}>
+                      <strong>{item.nama}</strong>
+                      <p>
+                        {item.kategori} • {item.jumlahSoal} soal • {item.durasi}{" "}
+                        menit
+                      </p>
+                    </div>
+                    <button
+                      className="cancel-button"
+                      onClick={() => hapusKuis(item.id)}
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+        )}
+
+        {halaman === "laporan" && (
+          <section className="report-page">
+            <div className="report-header">
+              <div>
+                <h1>Laporan Hasil Kuis</h1>
+                <p>Ringkasan nilai dan hasil pengerjaan kuis siswa.</p>
+                <span className="report-demo-note">
+                  Data contoh untuk tampilan laporan.
+                </span>
+              </div>
+              <div className="report-export">
+                <button className="report-excel" onClick={eksporCSV}>
+                  ↓ Export CSV
+                </button>
+                <button className="report-pdf" onClick={() => window.print()}>
+                  🖨 Cetak
+                </button>
+              </div>
+            </div>
+
+            <div className="report-filters">
+              <label>
+                Filter Kelas
+                <select
+                  value={filterKelas}
+                  onChange={(e) => setFilterKelas(e.target.value)}
+                >
+                  <option value="Semua Kelas">Semua Kelas</option>
+                  {[...new Set(hasilKuis.map((item) => item.kelas))].map(
+                    (item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ),
+                  )}
+                </select>
+              </label>
+
+              <label>
+                Filter Kuis
+                <select
+                  value={filterKuis}
+                  onChange={(e) => setFilterKuis(e.target.value)}
+                >
+                  <option value="Semua Kuis">Semua Kuis</option>
+                  {[...new Set(hasilKuis.map((item) => item.kuis))].map(
+                    (item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ),
+                  )}
+                </select>
+              </label>
+            </div>
+
+            <div className="report-stats">
+              <article>
+                <span>Total Peserta</span>
+                <strong>{laporanTampil.length}</strong>
+                <small>Peserta kuis</small>
+              </article>
+              <article>
+                <span>Rata-rata Nilai</span>
+                <strong>{rataRata}</strong>
+                <small>Nilai rata-rata</small>
+              </article>
+              <article>
+                <span>Nilai Tertinggi</span>
+                <strong>{nilaiTertinggi}</strong>
+                <small>Nilai terbaik</small>
+              </article>
+              <article>
+                <span>Jumlah Lulus</span>
+                <strong>{jumlahLulus}</strong>
+                <small className="report-good">Nilai minimal 75</small>
+              </article>
+            </div>
+
+            <div className="report-content-grid">
+              <div className="report-panel">
+                <h2>Grafik Nilai Siswa</h2>
+                <p>Perbandingan nilai setiap peserta kuis.</p>
+
+                {laporanTampil.length === 0 ? (
+                  <p>Tidak ada data laporan.</p>
+                ) : (
+                  <div className="bloom-chart">
+                    {laporanTampil.map((item) => (
+                      <div className="bloom-column" key={item.id}>
+                        <strong>{item.nilai}</strong>
+                        <div
+                          className={`bloom-bar ${
+                            item.nilai < 75 ? "low" : ""
+                          }`}
+                          style={{ height: `${item.nilai}%` }}
+                        />
+                        <span>{item.nama.split(" ")[0]}</span>
+                      </div>
                     ))}
                   </div>
                 )}
 
-                <p style={{ marginTop: "15px" }}>
-                  Soal dipilih:{" "}
-                  <strong>{soalTerpilih.length}</strong>
-                </p>
-
-                <div className="form-actions">
-                  <button
-                    type="submit"
-                    disabled={soal.length === 0}
-                  >
-                    💗 Simpan Kuis
-                  </button>
+                <div className="report-recommendation">
+                  <strong>Ringkasan:</strong> {jumlahLulus} siswa lulus dan{" "}
+                  {jumlahTidakLulus} siswa belum lulus.
                 </div>
-              </form>
-            </section>
+              </div>
 
-            <section className="content-card">
-              <h3>📋 Daftar Kuis</h3>
-              <p>Kumpulan kuis yang sudah kamu buat.</p>
+              <div className="report-panel attention-panel">
+                <h2>Ringkasan Kelulusan</h2>
+                <p>Hasil berdasarkan nilai minimal 75.</p>
 
-              {daftarKuis.length === 0 ? (
-                <p style={{ marginTop: "15px" }}>
-                  Belum ada kuis yang dibuat.
-                </p>
-              ) : (
-                <div className="question-list">
-                  {daftarKuis.map((kuis) => (
-                    <div className="question-item" key={kuis.id}>
-                      <div>
-                        <strong>{kuis.nama}</strong>
-                        <p>Kategori: {kuis.kategori}</p>
-                        <p>Durasi: {kuis.durasi} menit</p>
-                        <p>Jumlah soal: {kuis.jumlahSoal}</p>
-                      </div>
-
-                      <div className="form-actions">
-                        <button
-                          type="button"
-                          className="cancel-button"
-                          onClick={() => hapusKuis(kuis.id)}
-                        >
-                          🗑️ Hapus
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                <div className="attention-student">
+                  <div className="attention-avatar">✓</div>
+                  <div>
+                    <strong>Siswa Lulus</strong>
+                    <p>Nilai 75 sampai 100</p>
+                  </div>
+                  <b>{jumlahLulus}</b>
                 </div>
-              )}
-            </section>
-          </>
+
+                <div className="attention-student">
+                  <div className="attention-avatar">!</div>
+                  <div>
+                    <strong>Belum Lulus</strong>
+                    <p>Nilai di bawah 75</p>
+                  </div>
+                  <b>{jumlahTidakLulus}</b>
+                </div>
+              </div>
+            </div>
+
+            <div className="report-panel" style={{ marginTop: "22px" }}>
+              <h2>Detail Hasil Kuis</h2>
+              <div className="student-table-wrap">
+                <table className="student-table">
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th>Nama Siswa</th>
+                      <th>Kelas</th>
+                      <th>Nama Kuis</th>
+                      <th>Nilai</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {laporanTampil.length === 0 ? (
+                      <tr>
+                        <td colSpan="6" className="table-empty">
+                          Tidak ada data laporan.
+                        </td>
+                      </tr>
+                    ) : (
+                      laporanTampil.map((item, index) => (
+                        <tr key={item.id}>
+                          <td>{index + 1}</td>
+                          <td className="student-name">{item.nama}</td>
+                          <td>{item.kelas}</td>
+                          <td>{item.kuis}</td>
+                          <td>{item.nilai}</td>
+                          <td>
+                            <span
+                              className={
+                                item.nilai >= 75
+                                  ? "account-active"
+                                  : "account-pending"
+                              }
+                            >
+                              {item.nilai >= 75 ? "Lulus" : "Belum Lulus"}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
         )}
       </main>
     </div>

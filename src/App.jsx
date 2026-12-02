@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./App.css";
+import StatCard from "./components/StatCard";
 
 function App() {
   const [menu, setMenu] = useState("Dashboard");
@@ -242,32 +243,34 @@ function App() {
             <h3 className="section-title">Ringkasan Dashboard</h3>
 
             <section className="stats">
-              <div className="stat-card pink">
-                <span>📚</span>
-                <p>Total Soal</p>
-                <h2>{soal.length}</h2>
-              </div>
+  <StatCard
+    ikon="📚"
+    judul="Total Soal"
+    jumlah={soal.length}
+    warna="pink"
+  />
 
-              <div className="stat-card purple">
-                <span>📂</span>
-                <p>Total Kategori</p>
-                <h2>{kategori.length}</h2>
-              </div>
+  <StatCard
+    ikon="📁"
+    judul="Total Kategori"
+    jumlah={kategori.length}
+    warna="purple"
+  />
 
-              <div className="stat-card peach">
-                <span>🎮</span>
-                <p>Total Sesi Game</p>
-                <h2>{sesiGame.length}</h2>
-              </div>
+  <StatCard
+    ikon="🎮"
+    judul="Total Sesi Game"
+    jumlah={sesiGame.length}
+    warna="peach"
+  />
 
-              <div className="stat-card blue">
-                <span>👩‍🎓</span>
-                <p>Total Pemain</p>
-                <h2>
-                  {sesiGame.reduce((total, sesi) => total + sesi.pemain, 0)}
-                </h2>
-              </div>
-            </section>
+  <StatCard
+    ikon="👩‍🎓"
+    judul="Total Pemain"
+    jumlah={sesiGame.reduce((total, sesi) => total + sesi.pemain, 0)}
+    warna="blue"
+  />
+</section>
 
             <section className="content-card">
               <div className="card-heading">

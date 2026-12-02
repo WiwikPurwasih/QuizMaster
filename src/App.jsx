@@ -13,6 +13,7 @@ function App() {
     { id: "sesi", label: "Sesi Game", icon: "🎮" },
     { id: "buat", label: "Buat Kuis", icon: "📝" },
     { id: "laporan", label: "Laporan", icon: "📊" },
+    { id: "pengaturan", label: "Pengaturan", icon: "⚙️" },
   ];
 
   const [soal, setSoal] = useState([]);
@@ -75,6 +76,17 @@ function App() {
     c: "",
     d: "",
     benar: "a",
+  });
+
+  // DATA PENGATURAN
+  const [pengaturan, setPengaturan] = useState({
+    namaAdmin: "Quiz Admin",
+    emailAdmin: "admin@quizmaster.id",
+    namaSekolah: "SMA Negeri 1 Indonesia",
+    durasiDefault: 15,
+    kkm: 75,
+    acakSoal: true,
+    tampilkanKunci: true,
   });
 
   const [formKuis, setFormKuis] = useState({
@@ -163,7 +175,9 @@ function App() {
     ? Math.max(...laporanTampil.map((item) => item.nilai))
     : 0;
 
-  const jumlahLulus = laporanTampil.filter((item) => item.nilai >= 75).length;
+  const jumlahLulus = laporanTampil.filter(
+    (item) => item.nilai >= pengaturan.kkm,
+  ).length;
 
   const jumlahTidakLulus = laporanTampil.length - jumlahLulus;
 
@@ -348,7 +362,7 @@ function App() {
     setFormKuis({
       nama: "",
       kategori: "Informatika",
-      durasi: 15,
+      durasi: pengaturan.durasiDefault,
     });
 
     setSoalTerpilih([]);
@@ -400,6 +414,41 @@ function App() {
     URL.revokeObjectURL(url);
   };
 
+  const simpanPengaturan = (e) => {
+    e.preventDefault();
+    setFormKuis({
+      ...formKuis,
+      durasi: pengaturan.durasiDefault,
+    });
+    alert("Pengaturan berhasil disimpan! 💗");
+  };
+
+  const resetPengaturan = () => {
+    if (window.confirm("Kembalikan pengaturan ke setelan awal?")) {
+      const defaultData = {
+        namaAdmin: "Quiz Admin",
+        emailAdmin: "admin@quizmaster.id",
+        namaSekolah: "SMA Negeri 1 Indonesia",
+        durasiDefault: 15,
+        kkm: 75,
+        acakSoal: true,
+        tampilkanKunci: true,
+      };
+      setPengaturan(defaultData);
+      setFormKuis({
+        ...formKuis,
+        durasi: defaultData.durasiDefault,
+      });
+    }
+  };
+
+  const inisialAdmin = pengaturan.namaAdmin
+    .split(" ")
+    .map((kata) => kata[0])
+    .join("")
+    .substring(0, 2)
+    .toUpperCase();
+
   const judulHalaman =
     menuItems.find((item) => item.id === halaman)?.label || "Dashboard";
 
@@ -425,9 +474,9 @@ function App() {
         ))}
 
         <div className="sidebar-bottom">
-          <div className="user-avatar">QA</div>
+          <div className="user-avatar">{inisialAdmin || "QA"}</div>
           <div>
-            <strong>Quiz Admin</strong>
+            <strong>{pengaturan.namaAdmin}</strong>
             <small>Administrator</small>
           </div>
         </div>
@@ -442,7 +491,7 @@ function App() {
 
           <div className="admin-profile">
             <span>🌷</span>
-            <strong>Quiz Admin</strong>
+            <strong>{pengaturan.namaAdmin}</strong>
           </div>
         </header>
 
@@ -450,7 +499,7 @@ function App() {
           <section>
             <div className="welcome-card">
               <div>
-                <h1>Halo, Quiz Admin! 👋</h1>
+                <h1>Halo, {pengaturan.namaAdmin}! 👋</h1>
                 <p>
                   Kelola kuis pendidikan dan pantau aktivitas belajar dengan
                   mudah.
@@ -1009,7 +1058,9 @@ function App() {
               <article>
                 <span>Jumlah Lulus</span>
                 <strong>{jumlahLulus}</strong>
-                <small className="report-good">Nilai minimal 75</small>
+                <small className="report-good">
+                  Nilai minimal {pengaturan.kkm}
+                </small>
               </article>
             </div>
 
@@ -1027,7 +1078,7 @@ function App() {
                         <strong>{item.nilai}</strong>
                         <div
                           className={`bloom-bar ${
-                            item.nilai < 75 ? "low" : ""
+                            item.nilai < pengaturan.kkm ? "low" : ""
                           }`}
                           style={{ height: `${item.nilai}%` }}
                         />
@@ -1045,13 +1096,13 @@ function App() {
 
               <div className="report-panel attention-panel">
                 <h2>Ringkasan Kelulusan</h2>
-                <p>Hasil berdasarkan nilai minimal 75.</p>
+                <p>Hasil berdasarkan nilai minimal {pengaturan.kkm}.</p>
 
                 <div className="attention-student">
                   <div className="attention-avatar">✓</div>
                   <div>
                     <strong>Siswa Lulus</strong>
-                    <p>Nilai 75 sampai 100</p>
+                    <p>Nilai {pengaturan.kkm} sampai 100</p>
                   </div>
                   <b>{jumlahLulus}</b>
                 </div>
@@ -1060,7 +1111,7 @@ function App() {
                   <div className="attention-avatar">!</div>
                   <div>
                     <strong>Belum Lulus</strong>
-                    <p>Nilai di bawah 75</p>
+                    <p>Nilai di bawah {pengaturan.kkm}</p>
                   </div>
                   <b>{jumlahTidakLulus}</b>
                 </div>
@@ -1099,12 +1150,14 @@ function App() {
                           <td>
                             <span
                               className={
-                                item.nilai >= 75
+                                item.nilai >= pengaturan.kkm
                                   ? "account-active"
                                   : "account-pending"
                               }
                             >
-                              {item.nilai >= 75 ? "Lulus" : "Belum Lulus"}
+                              {item.nilai >= pengaturan.kkm
+                                ? "Lulus"
+                                : "Belum Lulus"}
                             </span>
                           </td>
                         </tr>
@@ -1113,6 +1166,141 @@ function App() {
                   </tbody>
                 </table>
               </div>
+            </div>
+          </section>
+        )}
+
+        {halaman === "pengaturan" && (
+          <section>
+            <div className="content-card">
+              <div className="card-heading">
+                <div>
+                  <h3>Profil Administrator</h3>
+                  <p>Atur identitas akun pengelola QuizMaster.</p>
+                </div>
+                <span>👩🏻‍💻</span>
+              </div>
+
+              <form className="question-form" onSubmit={simpanPengaturan}>
+                <label>Nama Admin</label>
+                <input
+                  type="text"
+                  value={pengaturan.namaAdmin}
+                  onChange={(e) =>
+                    setPengaturan({
+                      ...pengaturan,
+                      namaAdmin: e.target.value,
+                    })
+                  }
+                  placeholder="Masukkan nama admin"
+                  required
+                />
+
+                <label>Email Admin</label>
+                <input
+                  type="email"
+                  value={pengaturan.emailAdmin}
+                  onChange={(e) =>
+                    setPengaturan({
+                      ...pengaturan,
+                      emailAdmin: e.target.value,
+                    })
+                  }
+                  placeholder="Masukkan email admin"
+                  required
+                />
+
+                <label>Nama Sekolah / Instansi</label>
+                <input
+                  type="text"
+                  value={pengaturan.namaSekolah}
+                  onChange={(e) =>
+                    setPengaturan({
+                      ...pengaturan,
+                      namaSekolah: e.target.value,
+                    })
+                  }
+                  placeholder="Masukkan nama sekolah"
+                  required
+                />
+
+                <h3 className="section-title">Konfigurasi Kuis & Kelulusan</h3>
+
+                <label>Durasi Default Kuis (menit)</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="180"
+                  value={pengaturan.durasiDefault}
+                  onChange={(e) =>
+                    setPengaturan({
+                      ...pengaturan,
+                      durasiDefault: Number(e.target.value),
+                    })
+                  }
+                  required
+                />
+
+                <label>Batas Nilai Minimum Kelulusan / KKM (0 - 100)</label>
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={pengaturan.kkm}
+                  onChange={(e) =>
+                    setPengaturan({
+                      ...pengaturan,
+                      kkm: Number(e.target.value),
+                    })
+                  }
+                  required
+                />
+
+                <h3 className="section-title">Preferensi Permainan</h3>
+
+                <label className="question-item quiz-select-item">
+                  <input
+                    type="checkbox"
+                    checked={pengaturan.acakSoal}
+                    onChange={(e) =>
+                      setPengaturan({
+                        ...pengaturan,
+                        acakSoal: e.target.checked,
+                      })
+                    }
+                  />
+                  <span>
+                    Acak urutan soal otomatis saat sesi game dimulai
+                  </span>
+                </label>
+
+                <label className="question-item quiz-select-item">
+                  <input
+                    type="checkbox"
+                    checked={pengaturan.tampilkanKunci}
+                    onChange={(e) =>
+                      setPengaturan({
+                        ...pengaturan,
+                        tampilkanKunci: e.target.checked,
+                      })
+                    }
+                  />
+                  <span>
+                    Tampilkan kunci jawaban setelah siswa menyelesaikan kuis
+                  </span>
+                </label>
+
+                <div className="form-actions">
+                  <button type="submit">Simpan Pengaturan</button>
+                  <button
+                    type="button"
+                    className="cancel-button"
+                    onClick={resetPengaturan}
+                  >
+                    Reset Default
+                  </button>
+                </div>
+              </form>
             </div>
           </section>
         )}

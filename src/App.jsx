@@ -7,7 +7,6 @@ function App() {
   const menuItems = [
     { id: "dashboard", label: "Dashboard", icon: "🏠" },
     { id: "bank", label: "Bank Soal", icon: "📚" },
-    { id: "tambah", label: "Tambah Soal", icon: "➕" },
     { id: "kategori", label: "Kategori", icon: "📂" },
     { id: "kelas", label: "Kelas & Siswa", icon: "👩‍🎓" },
     { id: "sesi", label: "Sesi Game", icon: "🎮" },
@@ -1269,9 +1268,7 @@ function App() {
                       })
                     }
                   />
-                  <span>
-                    Acak urutan soal otomatis saat sesi game dimulai
-                  </span>
+                  <span>Acak urutan soal otomatis saat sesi game dimulai</span>
                 </label>
 
                 <label className="question-item quiz-select-item">

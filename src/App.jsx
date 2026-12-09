@@ -1,5 +1,11 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import "./App.css";
+
+import {
+  ambilKategori,
+  tambahKategori as simpanKategoriAPI,
+  hapusKategori as hapusKategoriAPI,
+} from "./api/kategori";
 
 function App() {
   const [halaman, setHalaman] = useState("dashboard");
@@ -18,12 +24,20 @@ function App() {
   const [soal, setSoal] = useState([]);
   const [editId, setEditId] = useState(null);
 
-  const [kategori, setKategori] = useState([
-    "Informatika",
-    "Matematika",
-    "Bahasa Indonesia",
-    "Pengetahuan Umum",
-  ]);
+  const [kategori, setKategori] = useState([]);
+
+  useEffect(() => {
+    const muatKategori = async () => {
+      try {
+        const data = await ambilKategori();
+        setKategori(data);
+      } catch (error) {
+        console.error("Gagal memuat kategori:", error);
+      }
+    };
+
+    muatKategori();
+  }, []);
 
   const [kelas, setKelas] = useState([
     { id: 1, nama: "X IPA 1", tingkat: "10", kode: "KLS-4M8" },
@@ -226,20 +240,38 @@ function App() {
     }
   };
 
-  const tambahKategori = () => {
+  const tambahKategori = async () => {
     const nama = window.prompt("Masukkan nama kategori baru:");
-    if (nama && nama.trim()) {
-      if (kategori.includes(nama.trim())) {
-        alert("Kategori sudah tersedia!");
-        return;
-      }
-      setKategori([...kategori, nama.trim()]);
+
+    if (!nama || !nama.trim()) return;
+
+    if (
+      kategori.some(
+        (item) => item.nama.toLowerCase() === nama.trim().toLowerCase(),
+      )
+    ) {
+      alert("Kategori sudah tersedia!");
+      return;
+    }
+
+    try {
+      await simpanKategoriAPI(nama.trim());
+      const data = await ambilKategori();
+      setKategori(data);
+      alert("Kategori berhasil ditambahkan!");
+    } catch (error) {
+      alert(error.message);
     }
   };
+  const hapusKategori = async (item) => {
+    if (!window.confirm(`Hapus kategori ${item.nama}?`)) return;
 
-  const hapusKategori = (nama) => {
-    if (window.confirm(`Hapus kategori ${nama}?`)) {
-      setKategori(kategori.filter((item) => item !== nama));
+    try {
+      await hapusKategoriAPI(item.id);
+      setKategori(kategori.filter((data) => data.id !== item.id));
+      alert("Kategori berhasil dihapus!");
+    } catch (error) {
+      alert(error.message);
     }
   };
 
@@ -589,8 +621,8 @@ function App() {
                   required
                 >
                   {kategori.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
+                    <option key={item.id} value={item.nama}>
+                      {item.nama}
                     </option>
                   ))}
                 </select>
@@ -723,9 +755,9 @@ function App() {
 
               <div className="category-grid">
                 {kategori.map((item) => (
-                  <div className="content-card" key={item}>
+                  <div className="content-card" key={item.id}>
                     <span>📚</span>
-                    <h3>{item}</h3>
+                    <h3>{item.nama}</h3>
                     <button
                       className="cancel-button"
                       onClick={() => hapusKategori(item)}
@@ -906,8 +938,8 @@ function App() {
                   }
                 >
                   {kategori.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
+                    <option key={item.id} value={item.nama}>
+                      {item.nama}
                     </option>
                   ))}
                 </select>

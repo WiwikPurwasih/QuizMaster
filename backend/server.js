@@ -1,19 +1,32 @@
+
 const express = require("express");
 const cors = require("cors");
 const db = require("./config/database");
+
+// Import routes
 const kategoriRoutes = require("./routes/kategori");
+const kuisRoutes = require("./routes/kuis");
+const soalRoutes = require("./routes/soal");
 
 const app = express();
+const PORT = 3000;
 
+// ================================
+// MIDDLEWARE
+// ================================
 app.use(cors());
 app.use(express.json());
 
-// Halaman utama
+// ================================
+// HALAMAN UTAMA
+// ================================
 app.get("/", (req, res) => {
   res.send("Backend QuizMaster berhasil berjalan!");
 });
 
-// Tes database
+// ================================
+// TES KONEKSI DATABASE
+// ================================
 app.get("/api/test-db", (req, res) => {
   db.query("SHOW TABLES", (err, results) => {
     if (err) {
@@ -30,11 +43,16 @@ app.get("/api/test-db", (req, res) => {
   });
 });
 
-// API kategori
+// ================================
+// API ROUTES
+// ================================
 app.use("/api/kategori", kategoriRoutes);
+app.use("/api/kuis", kuisRoutes);
+app.use("/api/soal", soalRoutes);
 
-const PORT = 3000;
-
+// ================================
+// MENJALANKAN SERVER
+// ================================
 app.listen(PORT, () => {
   console.log(`Server QuizMaster berjalan di http://localhost:${PORT}`);
 });

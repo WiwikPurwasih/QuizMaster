@@ -6,6 +6,7 @@ import {
   tambahKategori as simpanKategoriAPI,
   hapusKategori as hapusKategoriAPI,
 } from "./api/kategori";
+import StatCard from "./components/StatCard";
 
 function App() {
   const [halaman, setHalaman] = useState("dashboard");
@@ -544,28 +545,33 @@ function App() {
 
             <h3 className="section-title">Ringkasan Dashboard</h3>
 
-            <div className="stats">
+            <section className="stats">
               <div className="stat-card pink">
-                <span>📝</span>
+                <span>📚</span>
                 <p>Total Soal</p>
                 <h2>{soal.length}</h2>
               </div>
+
               <div className="stat-card purple">
                 <span>📂</span>
-                <p>Kategori</p>
+                <p>Total Kategori</p>
                 <h2>{kategori.length}</h2>
               </div>
+
               <div className="stat-card peach">
-                <span>🏫</span>
-                <p>Total Kelas</p>
-                <h2>{kelas.length}</h2>
+                <span>🎮</span>
+                <p>Total Sesi Game</p>
+                <h2>{sesiGame.length}</h2>
               </div>
+
               <div className="stat-card blue">
                 <span>👩‍🎓</span>
-                <p>Total Siswa</p>
-                <h2>{siswa.length}</h2>
+                <p>Total Pemain</p>
+                <h2>
+                  {sesiGame.reduce((total, sesi) => total + sesi.pemain, 0)}
+                </h2>
               </div>
-            </div>
+            </section>
 
             <div className="content-card">
               <div className="card-heading">

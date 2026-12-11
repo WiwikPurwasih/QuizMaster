@@ -116,7 +116,8 @@ router.post("/", async (req, res) => {
   let transaction;
 
   try {
-    transaction = await conn.beginTransaction();
+    await conn.beginTransaction();
+    transaction = true;
 
     const [result] = await conn.execute(
       `INSERT INTO soal
@@ -182,7 +183,8 @@ router.put("/:id", async (req, res) => {
   let transaction;
 
   try {
-    transaction = await conn.beginTransaction();
+    await conn.beginTransaction();
+    transaction = true;
 
     const [result] = await conn.execute(
       `UPDATE soal
@@ -236,7 +238,8 @@ router.delete("/:id", async (req, res) => {
   let transaction;
 
   try {
-    transaction = await conn.beginTransaction();
+    await conn.beginTransaction();
+    transaction = true;
 
     const [result] = await conn.execute(
       "DELETE FROM opsi WHERE soal_id = ?",

@@ -1135,3 +1135,89 @@ button:disabled {
     background: white;
   }
 }
+
+/* HALAMAN LOGIN QUIZMASTER */
+.login-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(135deg, #fff0f6, #f8eaff, #eef7ff);
+  box-sizing: border-box;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 36px;
+  margin: auto;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 12px 40px rgba(180, 90, 140, 0.13);
+  box-sizing: border-box;
+}
+
+.login-card .brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.login-card h2 {
+  text-align: center;
+  color: #df6d9c;
+  margin-bottom: 10px;
+}
+
+.login-card p {
+  text-align: center;
+  color: #82727d;
+  margin-bottom: 24px;
+}
+
+.login-card label {
+  display: block;
+  margin: 16px 0 8px;
+  font-weight: 600;
+  color: #493b45;
+}
+
+.login-card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #ead6e1;
+  border-radius: 10px;
+  outline: none;
+  font-size: 14px;
+}
+
+.login-card input:focus {
+  border-color: #df6d9c;
+  box-shadow: 0 0 0 3px rgba(223, 109, 156, 0.12);
+}
+
+.login-card button {
+  width: 100%;
+  margin-top: 24px;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background: #df6d9c;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-card button:hover {
+  background: #cc5788;
+}
+
+.login-card button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}

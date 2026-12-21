@@ -1,7 +1,87 @@
+
 import { useMemo, useState } from "react";
 import "./App.css";
 
+const API_URL = "http://localhost:3000";
+
+function HalamanLogin({ onLogin }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const masuk = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch(`${API_URL}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Login gagal.");
+
+      localStorage.setItem("quizmaster_token", data.token);
+      localStorage.setItem("quizmaster_guru", JSON.stringify(data.guru));
+      onLogin(data.guru);
+    } catch (err) {
+      setError(err.message || "Tidak dapat terhubung ke server.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="login-page">
+      <form className="content-card login-card" onSubmit={masuk}>
+        <div className="brand">
+          <span className="brand-icon">🌸</span>
+          <h2>QuizMaster</h2>
+        </div>
+        <h2>Selamat Datang!</h2>
+        <p>Silakan login menggunakan akun guru.</p>
+
+        {error && <p style={{ color: "red" }}>{error}</p>}
+
+        <label>Email</label>
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Masukkan email"
+          required
+        />
+
+        <label>Password</label>
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Masukkan password"
+          required
+        />
+
+        <button type="submit" disabled={loading}>
+          {loading ? "Memproses..." : "Login"}
+        </button>
+      </form>
+    </div>
+  );
+}
+
 function App() {
+  const [guru, setGuru] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("quizmaster_guru")) || null;
+    } catch {
+      return null;
+    }
+  });
+
   const [halaman, setHalaman] = useState("dashboard");
 
   const menuItems = [
@@ -17,12 +97,8 @@ function App() {
 
   const [soal, setSoal] = useState([]);
   const [editId, setEditId] = useState(null);
-
   const [kategori, setKategori] = useState([
-    "Informatika",
-    "Matematika",
-    "Bahasa Indonesia",
-    "Pengetahuan Umum",
+    "Informatika", "Matematika", "Bahasa Indonesia", "Pengetahuan Umum",
   ]);
 
   const [kelas, setKelas] = useState([
@@ -42,100 +118,26 @@ function App() {
   const [kelasAktif, setKelasAktif] = useState(2);
 
   const [sesiGame, setSesiGame] = useState([
-    {
-      id: 1,
-      nama: "Kuis Informatika Seru",
-      kategori: "Informatika",
-      pemain: 12,
-      status: "Berlangsung",
-    },
-    {
-      id: 2,
-      nama: "Tantangan Matematika",
-      kategori: "Matematika",
-      pemain: 20,
-      status: "Selesai",
-    },
-    {
-      id: 3,
-      nama: "Kuis Pengetahuan Umum",
-      kategori: "Pengetahuan Umum",
-      pemain: 0,
-      status: "Terjadwal",
-    },
+    { id: 1, nama: "Kuis Informatika Seru", kategori: "Informatika", pemain: 12, status: "Berlangsung" },
+    { id: 2, nama: "Tantangan Matematika", kategori: "Matematika", pemain: 20, status: "Selesai" },
+    { id: 3, nama: "Kuis Pengetahuan Umum", kategori: "Pengetahuan Umum", pemain: 0, status: "Terjadwal" },
   ]);
 
   const [daftarKuis, setDaftarKuis] = useState([]);
-
   const [form, setForm] = useState({
-    kategori: "Informatika",
-    pertanyaan: "",
-    a: "",
-    b: "",
-    c: "",
-    d: "",
-    benar: "a",
+    kategori: "Informatika", pertanyaan: "", a: "", b: "", c: "", d: "", benar: "a",
   });
-
   const [formKuis, setFormKuis] = useState({
-    nama: "",
-    kategori: "Informatika",
-    durasi: 15,
+    nama: "", kategori: "Informatika", durasi: 15,
   });
-
   const [soalTerpilih, setSoalTerpilih] = useState([]);
 
   const [hasilKuis] = useState([
-    {
-      id: 1,
-      nama: "Rara Anggraini",
-      kelas: "XI IPA 2",
-      kuis: "Kuis Informatika Seru",
-      nilai: 90,
-      benar: 9,
-      total: 10,
-      tanggal: "2026-12-01",
-    },
-    {
-      id: 2,
-      nama: "Dimas Saputra",
-      kelas: "XI IPA 2",
-      kuis: "Kuis Informatika Seru",
-      nilai: 80,
-      benar: 8,
-      total: 10,
-      tanggal: "2026-12-01",
-    },
-    {
-      id: 3,
-      nama: "Salsabila Putri",
-      kelas: "XI IPA 2",
-      kuis: "Tantangan Matematika",
-      nilai: 70,
-      benar: 7,
-      total: 10,
-      tanggal: "2026-12-01",
-    },
-    {
-      id: 4,
-      nama: "Fajar Ramadhan",
-      kelas: "XI IPA 2",
-      kuis: "Kuis Informatika Seru",
-      nilai: 60,
-      benar: 6,
-      total: 10,
-      tanggal: "2026-12-02",
-    },
-    {
-      id: 5,
-      nama: "Andi Pratama",
-      kelas: "X IPA 1",
-      kuis: "Tantangan Matematika",
-      nilai: 100,
-      benar: 10,
-      total: 10,
-      tanggal: "2026-12-02",
-    },
+    { id: 1, nama: "Rara Anggraini", kelas: "XI IPA 2", kuis: "Kuis Informatika Seru", nilai: 90, benar: 9, total: 10, tanggal: "2026-12-01" },
+    { id: 2, nama: "Dimas Saputra", kelas: "XI IPA 2", kuis: "Kuis Informatika Seru", nilai: 80, benar: 8, total: 10, tanggal: "2026-12-01" },
+    { id: 3, nama: "Salsabila Putri", kelas: "XI IPA 2", kuis: "Tantangan Matematika", nilai: 70, benar: 7, total: 10, tanggal: "2026-12-01" },
+    { id: 4, nama: "Fajar Ramadhan", kelas: "XI IPA 2", kuis: "Kuis Informatika Seru", nilai: 60, benar: 6, total: 10, tanggal: "2026-12-02" },
+    { id: 5, nama: "Andi Pratama", kelas: "X IPA 1", kuis: "Tantangan Matematika", nilai: 100, benar: 10, total: 10, tanggal: "2026-12-02" },
   ]);
 
   const [filterKelas, setFilterKelas] = useState("Semua Kelas");
@@ -144,58 +146,38 @@ function App() {
   const kelasDipilih = kelas.find((item) => item.id === kelasAktif);
   const siswaKelas = siswa.filter((item) => item.kelasId === kelasAktif);
 
-  const laporanTampil = useMemo(() => {
-    return hasilKuis.filter(
-      (item) =>
-        (filterKelas === "Semua Kelas" || item.kelas === filterKelas) &&
-        (filterKuis === "Semua Kuis" || item.kuis === filterKuis),
-    );
-  }, [hasilKuis, filterKelas, filterKuis]);
+  const laporanTampil = useMemo(() => hasilKuis.filter(
+    (item) =>
+      (filterKelas === "Semua Kelas" || item.kelas === filterKelas) &&
+      (filterKuis === "Semua Kuis" || item.kuis === filterKuis)
+  ), [hasilKuis, filterKelas, filterKuis]);
 
   const rataRata = laporanTampil.length
-    ? Math.round(
-        laporanTampil.reduce((total, item) => total + item.nilai, 0) /
-          laporanTampil.length,
-      )
+    ? Math.round(laporanTampil.reduce((total, item) => total + item.nilai, 0) / laporanTampil.length)
     : 0;
-
   const nilaiTertinggi = laporanTampil.length
     ? Math.max(...laporanTampil.map((item) => item.nilai))
     : 0;
-
   const jumlahLulus = laporanTampil.filter((item) => item.nilai >= 75).length;
-
   const jumlahTidakLulus = laporanTampil.length - jumlahLulus;
 
-  const pindahHalaman = (id) => {
-    setHalaman(id);
+  const handleLogout = () => {
+    localStorage.removeItem("quizmaster_token");
+    localStorage.removeItem("quizmaster_guru");
+    setGuru(null);
+    setHalaman("dashboard");
   };
 
   const simpanSoal = (e) => {
     e.preventDefault();
-
     if (editId !== null) {
-      setSoal(
-        soal.map((item) =>
-          item.id === editId ? { ...form, id: editId } : item,
-        ),
-      );
+      setSoal(soal.map((item) => item.id === editId ? { ...form, id: editId } : item));
       alert("Soal berhasil diperbarui!");
     } else {
       setSoal([...soal, { ...form, id: Date.now() }]);
       alert("Soal berhasil ditambahkan!");
     }
-
-    setForm({
-      kategori: "Informatika",
-      pertanyaan: "",
-      a: "",
-      b: "",
-      c: "",
-      d: "",
-      benar: "a",
-    });
-
+    setForm({ kategori: "Informatika", pertanyaan: "", a: "", b: "", c: "", d: "", benar: "a" });
     setEditId(null);
     setHalaman("bank");
   };
@@ -215,11 +197,8 @@ function App() {
 
   const tambahKategori = () => {
     const nama = window.prompt("Masukkan nama kategori baru:");
-    if (nama && nama.trim()) {
-      if (kategori.includes(nama.trim())) {
-        alert("Kategori sudah tersedia!");
-        return;
-      }
+    if (nama?.trim()) {
+      if (kategori.includes(nama.trim())) return alert("Kategori sudah tersedia!");
       setKategori([...kategori, nama.trim()]);
     }
   };
@@ -232,60 +211,36 @@ function App() {
 
   const tambahKelas = () => {
     const nama = window.prompt("Masukkan nama kelas:");
-    if (!nama || !nama.trim()) return;
-
+    if (!nama?.trim()) return;
     const tingkat = window.prompt("Masukkan tingkat kelas (10, 11, atau 12):");
     if (!tingkat) return;
-
-    const dataBaru = {
-      id: Date.now(),
-      nama: nama.trim(),
-      tingkat,
+    const baru = {
+      id: Date.now(), nama: nama.trim(), tingkat,
       kode: "KLS-" + Math.random().toString(36).substring(2, 5).toUpperCase(),
     };
-
-    setKelas([...kelas, dataBaru]);
-    setKelasAktif(dataBaru.id);
+    setKelas([...kelas, baru]);
+    setKelasAktif(baru.id);
   };
 
   const hapusKelas = (id) => {
     if (window.confirm("Hapus kelas beserta seluruh siswanya?")) {
       setKelas(kelas.filter((item) => item.id !== id));
       setSiswa(siswa.filter((item) => item.kelasId !== id));
-
       if (kelasAktif === id) {
-        const kelasLain = kelas.find((item) => item.id !== id);
-        setKelasAktif(kelasLain ? kelasLain.id : null);
+        const lain = kelas.find((item) => item.id !== id);
+        setKelasAktif(lain ? lain.id : null);
       }
     }
   };
 
   const tambahSiswa = () => {
-    if (!kelasAktif) {
-      alert("Pilih kelas terlebih dahulu!");
-      return;
-    }
-
+    if (!kelasAktif) return alert("Pilih kelas terlebih dahulu!");
     const nama = window.prompt("Masukkan nama siswa:");
-    if (!nama || !nama.trim()) return;
-
+    if (!nama?.trim()) return;
     const nis = window.prompt("Masukkan NIS siswa:");
-    if (!nis || !nis.trim()) return;
-
-    if (siswa.some((item) => item.nis === nis.trim())) {
-      alert("NIS sudah digunakan!");
-      return;
-    }
-
-    setSiswa([
-      ...siswa,
-      {
-        id: Date.now(),
-        nama: nama.trim(),
-        nis: nis.trim(),
-        kelasId: kelasAktif,
-      },
-    ]);
+    if (!nis?.trim()) return;
+    if (siswa.some((item) => item.nis === nis.trim())) return alert("NIS sudah digunakan!");
+    setSiswa([...siswa, { id: Date.now(), nama: nama.trim(), nis: nis.trim(), kelasId: kelasAktif }]);
   };
 
   const hapusSiswa = (id) => {
@@ -295,62 +250,32 @@ function App() {
   };
 
   const ubahStatus = (id) => {
-    setSesiGame(
-      sesiGame.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              status: item.status === "Berlangsung" ? "Selesai" : "Berlangsung",
-            }
-          : item,
-      ),
-    );
+    setSesiGame(sesiGame.map((item) => item.id === id
+      ? { ...item, status: item.status === "Berlangsung" ? "Selesai" : "Berlangsung" }
+      : item
+    ));
   };
 
   const pilihSoal = (id) => {
-    setSoalTerpilih((sebelumnya) =>
-      sebelumnya.includes(id)
-        ? sebelumnya.filter((item) => item !== id)
-        : [...sebelumnya, id],
+    setSoalTerpilih((sebelumnya) => sebelumnya.includes(id)
+      ? sebelumnya.filter((item) => item !== id)
+      : [...sebelumnya, id]
     );
   };
 
   const simpanKuis = (e) => {
     e.preventDefault();
-
-    if (soalTerpilih.length === 0) {
-      alert("Pilih minimal satu soal!");
-      return;
-    }
-
-    const kuisBaru = {
-      id: Date.now(),
-      nama: formKuis.nama,
-      kategori: formKuis.kategori,
-      durasi: formKuis.durasi,
-      jumlahSoal: soalTerpilih.length,
-      soal: [...soalTerpilih],
+    if (!soalTerpilih.length) return alert("Pilih minimal satu soal!");
+    const baru = {
+      id: Date.now(), nama: formKuis.nama, kategori: formKuis.kategori,
+      durasi: formKuis.durasi, jumlahSoal: soalTerpilih.length, soal: [...soalTerpilih],
     };
-
-    setDaftarKuis([...daftarKuis, kuisBaru]);
-
-    setSesiGame([
-      ...sesiGame,
-      {
-        id: Date.now() + 1,
-        nama: formKuis.nama,
-        kategori: formKuis.kategori,
-        pemain: 0,
-        status: "Terjadwal",
-      },
-    ]);
-
-    setFormKuis({
-      nama: "",
-      kategori: "Informatika",
-      durasi: 15,
-    });
-
+    setDaftarKuis([...daftarKuis, baru]);
+    setSesiGame([...sesiGame, {
+      id: Date.now() + 1, nama: formKuis.nama, kategori: formKuis.kategori,
+      pemain: 0, status: "Terjadwal",
+    }]);
+    setFormKuis({ nama: "", kategori: "Informatika", durasi: 15 });
     setSoalTerpilih([]);
     alert("Kuis berhasil dibuat!");
   };
@@ -362,36 +287,14 @@ function App() {
   };
 
   const eksporCSV = () => {
-    const header = [
-      "Nama Siswa",
-      "Kelas",
-      "Nama Kuis",
-      "Nilai",
-      "Jawaban Benar",
-      "Total Soal",
-      "Tanggal",
-    ];
-
+    const header = ["Nama Siswa", "Kelas", "Nama Kuis", "Nilai", "Jawaban Benar", "Total Soal", "Tanggal"];
     const rows = laporanTampil.map((item) => [
-      item.nama,
-      item.kelas,
-      item.kuis,
-      item.nilai,
-      item.benar,
-      item.total,
-      item.tanggal,
+      item.nama, item.kelas, item.kuis, item.nilai, item.benar, item.total, item.tanggal,
     ]);
-
-    const csv = [header, ...rows]
-      .map((row) =>
-        row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","),
-      )
-      .join("\n");
-
-    const blob = new Blob(["\uFEFF" + csv], {
-      type: "text/csv;charset=utf-8;",
-    });
-
+    const csv = [header, ...rows].map((row) =>
+      row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(",")
+    ).join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -400,8 +303,9 @@ function App() {
     URL.revokeObjectURL(url);
   };
 
-  const judulHalaman =
-    menuItems.find((item) => item.id === halaman)?.label || "Dashboard";
+  if (!guru) return <HalamanLogin onLogin={setGuru} />;
+
+  const judulHalaman = menuItems.find((item) => item.id === halaman)?.label || "Dashboard";
 
   return (
     <div className="app">
@@ -410,26 +314,22 @@ function App() {
           <span className="brand-icon">🌸</span>
           <h2>QuizMaster</h2>
         </div>
-
         <p className="menu-title">MENU UTAMA</p>
 
         {menuItems.map((item) => (
           <button
             key={item.id}
             className={`menu-item ${halaman === item.id ? "active" : ""}`}
-            onClick={() => pindahHalaman(item.id)}
+            onClick={() => setHalaman(item.id)}
           >
-            <span>{item.icon}</span>
-            {item.label}
+            <span>{item.icon}</span>{item.label}
           </button>
         ))}
 
         <div className="sidebar-bottom">
-          <div className="user-avatar">QA</div>
-          <div>
-            <strong>Quiz Admin</strong>
-            <small>Administrator</small>
-          </div>
+          <div className="user-avatar">{guru.nama?.slice(0, 2).toUpperCase()}</div>
+          <div><strong>{guru.nama}</strong><small>Guru</small></div>
+          <button onClick={handleLogout}>Logout</button>
         </div>
       </aside>
 
@@ -439,10 +339,9 @@ function App() {
             <h2>{judulHalaman}</h2>
             <p>Selamat datang kembali di QuizMaster!</p>
           </div>
-
           <div className="admin-profile">
-            <span>🌷</span>
-            <strong>Quiz Admin</strong>
+            <span>🌷</span><strong>{guru.nama}</strong>
+            <button onClick={handleLogout}>Logout</button>
           </div>
         </header>
 
@@ -450,72 +349,26 @@ function App() {
           <section>
             <div className="welcome-card">
               <div>
-                <h1>Halo, Quiz Admin! 👋</h1>
-                <p>
-                  Kelola kuis pendidikan dan pantau aktivitas belajar dengan
-                  mudah.
-                </p>
-                <button onClick={() => setHalaman("buat")}>
-                  Mulai Buat Kuis
-                </button>
+                <h1>Halo, {guru.nama}! 👋</h1>
+                <p>Kelola kuis pendidikan dan pantau aktivitas belajar dengan mudah.</p>
+                <button onClick={() => setHalaman("buat")}>Mulai Buat Kuis</button>
               </div>
               <span className="welcome-emoji">📚</span>
             </div>
 
             <h3 className="section-title">Ringkasan Dashboard</h3>
-
             <div className="stats">
-              <div className="stat-card pink">
-                <span>📝</span>
-                <p>Total Soal</p>
-                <h2>{soal.length}</h2>
-              </div>
-              <div className="stat-card purple">
-                <span>📂</span>
-                <p>Kategori</p>
-                <h2>{kategori.length}</h2>
-              </div>
-              <div className="stat-card peach">
-                <span>🏫</span>
-                <p>Total Kelas</p>
-                <h2>{kelas.length}</h2>
-              </div>
-              <div className="stat-card blue">
-                <span>👩‍🎓</span>
-                <p>Total Siswa</p>
-                <h2>{siswa.length}</h2>
-              </div>
+              <div className="stat-card pink"><span>📝</span><p>Total Soal</p><h2>{soal.length}</h2></div>
+              <div className="stat-card purple"><span>📂</span><p>Kategori</p><h2>{kategori.length}</h2></div>
+              <div className="stat-card peach"><span>🏫</span><p>Total Kelas</p><h2>{kelas.length}</h2></div>
+              <div className="stat-card blue"><span>👩‍🎓</span><p>Total Siswa</p><h2>{siswa.length}</h2></div>
             </div>
 
             <div className="content-card">
-              <div className="card-heading">
-                <div>
-                  <h3>Aktivitas Terbaru</h3>
-                  <p>Informasi aktivitas di QuizMaster.</p>
-                </div>
-                <span>✨</span>
-              </div>
-              <div className="activity">
-                <span className="activity-icon">📚</span>
-                <div>
-                  <strong>Bank Soal</strong>
-                  <p>{soal.length} soal tersedia saat ini.</p>
-                </div>
-              </div>
-              <div className="activity">
-                <span className="activity-icon">🎮</span>
-                <div>
-                  <strong>Sesi Game</strong>
-                  <p>{sesiGame.length} sesi game tercatat.</p>
-                </div>
-              </div>
-              <div className="activity">
-                <span className="activity-icon">👩‍🎓</span>
-                <div>
-                  <strong>Data Siswa</strong>
-                  <p>{siswa.length} siswa terdaftar.</p>
-                </div>
-              </div>
+              <div className="card-heading"><div><h3>Aktivitas Terbaru</h3><p>Informasi aktivitas di QuizMaster.</p></div><span>✨</span></div>
+              <div className="activity"><span className="activity-icon">📚</span><div><strong>Bank Soal</strong><p>{soal.length} soal tersedia saat ini.</p></div></div>
+              <div className="activity"><span className="activity-icon">🎮</span><div><strong>Sesi Game</strong><p>{sesiGame.length} sesi game tercatat.</p></div></div>
+              <div className="activity"><span className="activity-icon">👩‍🎓</span><div><strong>Data Siswa</strong><p>{siswa.length} siswa terdaftar.</p></div></div>
             </div>
           </section>
         )}
@@ -523,89 +376,27 @@ function App() {
         {halaman === "tambah" && (
           <section>
             <div className="content-card">
-              <div className="card-heading">
-                <div>
-                  <h3>{editId ? "Edit Soal" : "Tambah Soal Baru"}</h3>
-                  <p>Lengkapi pertanyaan dan pilihan jawaban.</p>
-                </div>
-                <span>📝</span>
-              </div>
-
+              <div className="card-heading"><div><h3>{editId ? "Edit Soal" : "Tambah Soal Baru"}</h3><p>Lengkapi pertanyaan dan pilihan jawaban.</p></div><span>📝</span></div>
               <form className="question-form" onSubmit={simpanSoal}>
                 <label>Kategori</label>
-                <select
-                  value={form.kategori}
-                  onChange={(e) =>
-                    setForm({ ...form, kategori: e.target.value })
-                  }
-                  required
-                >
-                  {kategori.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
+                <select value={form.kategori} onChange={(e) => setForm({ ...form, kategori: e.target.value })} required>
+                  {kategori.map((item) => <option key={item} value={item}>{item}</option>)}
                 </select>
-
                 <label>Pertanyaan</label>
-                <textarea
-                  value={form.pertanyaan}
-                  onChange={(e) =>
-                    setForm({ ...form, pertanyaan: e.target.value })
-                  }
-                  placeholder="Masukkan pertanyaan..."
-                  required
-                />
-
+                <textarea value={form.pertanyaan} onChange={(e) => setForm({ ...form, pertanyaan: e.target.value })} placeholder="Masukkan pertanyaan..." required />
                 {["a", "b", "c", "d"].map((opsi) => (
                   <div key={opsi}>
                     <label>Pilihan {opsi.toUpperCase()}</label>
-                    <input
-                      value={form[opsi]}
-                      onChange={(e) =>
-                        setForm({ ...form, [opsi]: e.target.value })
-                      }
-                      placeholder={`Masukkan pilihan ${opsi.toUpperCase()}`}
-                      required
-                    />
+                    <input value={form[opsi]} onChange={(e) => setForm({ ...form, [opsi]: e.target.value })} placeholder={`Masukkan pilihan ${opsi.toUpperCase()}`} required />
                   </div>
                 ))}
-
                 <label>Jawaban Benar</label>
-                <select
-                  value={form.benar}
-                  onChange={(e) => setForm({ ...form, benar: e.target.value })}
-                >
-                  {["a", "b", "c", "d"].map((opsi) => (
-                    <option key={opsi} value={opsi}>
-                      {opsi.toUpperCase()}
-                    </option>
-                  ))}
+                <select value={form.benar} onChange={(e) => setForm({ ...form, benar: e.target.value })}>
+                  {["a", "b", "c", "d"].map((opsi) => <option key={opsi} value={opsi}>{opsi.toUpperCase()}</option>)}
                 </select>
-
                 <div className="form-actions">
-                  <button type="submit">
-                    {editId ? "Simpan Perubahan" : "Simpan Soal"}
-                  </button>
-                  <button
-                    type="button"
-                    className="cancel-button"
-                    onClick={() => {
-                      setEditId(null);
-                      setForm({
-                        kategori: "Informatika",
-                        pertanyaan: "",
-                        a: "",
-                        b: "",
-                        c: "",
-                        d: "",
-                        benar: "a",
-                      });
-                      setHalaman("bank");
-                    }}
-                  >
-                    Batal
-                  </button>
+                  <button type="submit">{editId ? "Simpan Perubahan" : "Simpan Soal"}</button>
+                  <button type="button" className="cancel-button" onClick={() => { setEditId(null); setHalaman("bank"); }}>Batal</button>
                 </div>
               </form>
             </div>
@@ -615,44 +406,20 @@ function App() {
         {halaman === "bank" && (
           <section>
             <div className="content-card">
-              <div className="card-heading">
-                <div>
-                  <h3>Bank Soal</h3>
-                  <p>Daftar pertanyaan yang sudah dibuat.</p>
-                </div>
-                <button onClick={() => setHalaman("tambah")}>
-                  + Tambah Soal
-                </button>
-              </div>
-
-              {soal.length === 0 ? (
-                <p className="empty-note">
-                  Belum ada soal. Silakan tambah soal.
-                </p>
-              ) : (
+              <div className="card-heading"><div><h3>Bank Soal</h3><p>Daftar pertanyaan yang sudah dibuat.</p></div><button onClick={() => setHalaman("tambah")}>+ Tambah Soal</button></div>
+              {soal.length === 0 ? <p className="empty-note">Belum ada soal. Silakan tambah soal.</p> : (
                 <div className="question-list">
                   {soal.map((item, index) => (
                     <div className="question-item" key={item.id}>
                       <div>
-                        <span className="question-number">
-                          Soal {index + 1}
-                        </span>
-                        <h3>{item.pertanyaan}</h3>
-                        <small>Kategori: {item.kategori}</small>
-                        <p>A. {item.a}</p>
-                        <p>B. {item.b}</p>
-                        <p>C. {item.c}</p>
-                        <p>D. {item.d}</p>
+                        <span className="question-number">Soal {index + 1}</span>
+                        <h3>{item.pertanyaan}</h3><small>Kategori: {item.kategori}</small>
+                        <p>A. {item.a}</p><p>B. {item.b}</p><p>C. {item.c}</p><p>D. {item.d}</p>
                         <strong>Jawaban: {item.benar.toUpperCase()}</strong>
                       </div>
                       <div className="form-actions">
                         <button onClick={() => editSoal(item)}>Edit</button>
-                        <button
-                          className="cancel-button"
-                          onClick={() => hapusSoal(item.id)}
-                        >
-                          Hapus
-                        </button>
+                        <button className="cancel-button" onClick={() => hapusSoal(item.id)}>Hapus</button>
                       </div>
                     </div>
                   ))}
@@ -665,25 +432,12 @@ function App() {
         {halaman === "kategori" && (
           <section>
             <div className="content-card">
-              <div className="card-heading">
-                <div>
-                  <h3>Kategori Soal</h3>
-                  <p>Kelola kategori pertanyaan kuis.</p>
-                </div>
-                <button onClick={tambahKategori}>+ Tambah Kategori</button>
-              </div>
-
+              <div className="card-heading"><div><h3>Kategori Soal</h3><p>Kelola kategori pertanyaan kuis.</p></div><button onClick={tambahKategori}>+ Tambah Kategori</button></div>
               <div className="category-grid">
                 {kategori.map((item) => (
                   <div className="content-card" key={item}>
-                    <span>📚</span>
-                    <h3>{item}</h3>
-                    <button
-                      className="cancel-button"
-                      onClick={() => hapusKategori(item)}
-                    >
-                      Hapus
-                    </button>
+                    <span>📚</span><h3>{item}</h3>
+                    <button className="cancel-button" onClick={() => hapusKategori(item)}>Hapus</button>
                   </div>
                 ))}
               </div>
@@ -693,106 +447,38 @@ function App() {
 
         {halaman === "kelas" && (
           <section className="class-page">
-            <div className="class-page-heading">
-              <h1>Kelas & Siswa</h1>
-              <p>Kelola data kelas dan siswa QuizMaster.</p>
-            </div>
-
+            <div className="class-page-heading"><h1>Kelas & Siswa</h1><p>Kelola data kelas dan siswa QuizMaster.</p></div>
             <div className="class-layout">
               <div className="class-list-panel">
-                <div className="class-list-heading">
-                  <h2>Daftar Kelas</h2>
-                  <button onClick={tambahKelas}>+ Tambah</button>
-                </div>
-
+                <div className="class-list-heading"><h2>Daftar Kelas</h2><button onClick={tambahKelas}>+ Tambah</button></div>
                 {kelas.map((item) => (
-                  <button
-                    key={item.id}
-                    className={`class-choice ${
-                      kelasAktif === item.id ? "selected" : ""
-                    }`}
-                    onClick={() => setKelasAktif(item.id)}
-                  >
-                    <div className="class-choice-top">
-                      <strong>{item.nama}</strong>
-                      <small>
-                        {siswa.filter((s) => s.kelasId === item.id).length}{" "}
-                        siswa
-                      </small>
-                    </div>
-                    <span className="class-code">
-                      Kode: <b>{item.kode}</b>
-                    </span>
+                  <button key={item.id} className={`class-choice ${kelasAktif === item.id ? "selected" : ""}`} onClick={() => setKelasAktif(item.id)}>
+                    <div className="class-choice-top"><strong>{item.nama}</strong><small>{siswa.filter((s) => s.kelasId === item.id).length} siswa</small></div>
+                    <span className="class-code">Kode: <b>{item.kode}</b></span>
                   </button>
                 ))}
               </div>
-
               <div className="class-detail-panel">
                 {kelasDipilih ? (
                   <>
-                    <div className="class-detail-heading">
-                      <h2>{kelasDipilih.nama}</h2>
-                      <p>
-                        Tingkat kelas: <strong>{kelasDipilih.tingkat}</strong>
-                      </p>
-                    </div>
-
+                    <div className="class-detail-heading"><h2>{kelasDipilih.nama}</h2><p>Tingkat kelas: <strong>{kelasDipilih.tingkat}</strong></p></div>
                     <div className="class-actions">
                       <button onClick={tambahSiswa}>+ Tambah Siswa</button>
-                      <button
-                        className="delete-class-button"
-                        onClick={() => hapusKelas(kelasDipilih.id)}
-                      >
-                        Hapus Kelas
-                      </button>
+                      <button className="delete-class-button" onClick={() => hapusKelas(kelasDipilih.id)}>Hapus Kelas</button>
                     </div>
-
                     <div className="student-table-wrap">
                       <table className="student-table">
-                        <thead>
-                          <tr>
-                            <th>No</th>
-                            <th>Nama Siswa</th>
-                            <th>NIS</th>
-                            <th>Aksi</th>
-                          </tr>
-                        </thead>
+                        <thead><tr><th>No</th><th>Nama Siswa</th><th>NIS</th><th>Aksi</th></tr></thead>
                         <tbody>
-                          {siswaKelas.length === 0 ? (
-                            <tr>
-                              <td colSpan="4" className="table-empty">
-                                Belum ada siswa di kelas ini.
-                              </td>
-                            </tr>
-                          ) : (
-                            siswaKelas.map((item, index) => (
-                              <tr key={item.id}>
-                                <td>{index + 1}</td>
-                                <td className="student-name">{item.nama}</td>
-                                <td>{item.nis}</td>
-                                <td>
-                                  <button
-                                    className="student-delete-button"
-                                    onClick={() => hapusSiswa(item.id)}
-                                  >
-                                    Hapus
-                                  </button>
-                                </td>
-                              </tr>
-                            ))
-                          )}
+                          {siswaKelas.length === 0 ? <tr><td colSpan="4" className="table-empty">Belum ada siswa di kelas ini.</td></tr> : siswaKelas.map((item, index) => (
+                            <tr key={item.id}><td>{index + 1}</td><td className="student-name">{item.nama}</td><td>{item.nis}</td><td><button className="student-delete-button" onClick={() => hapusSiswa(item.id)}>Hapus</button></td></tr>
+                          ))}
                         </tbody>
                       </table>
                     </div>
-                    <p className="class-footnote">
-                      Jumlah siswa: {siswaKelas.length}
-                    </p>
+                    <p className="class-footnote">Jumlah siswa: {siswaKelas.length}</p>
                   </>
-                ) : (
-                  <p>
-                    Belum ada kelas. Silakan tambahkan kelas terlebih dahulu.
-                  </p>
-                )}
+                ) : <p>Belum ada kelas. Silakan tambahkan kelas terlebih dahulu.</p>}
               </div>
             </div>
           </section>
@@ -801,27 +487,12 @@ function App() {
         {halaman === "sesi" && (
           <section>
             <div className="content-card">
-              <div className="card-heading">
-                <div>
-                  <h3>Sesi Game</h3>
-                  <p>Daftar aktivitas permainan kuis.</p>
-                </div>
-                <span>🎮</span>
-              </div>
-
+              <div className="card-heading"><div><h3>Sesi Game</h3><p>Daftar aktivitas permainan kuis.</p></div><span>🎮</span></div>
               {sesiGame.map((item) => (
                 <div className="activity" key={item.id}>
                   <span className="activity-icon">🎯</span>
-                  <div style={{ flex: 1 }}>
-                    <strong>{item.nama}</strong>
-                    <p>
-                      {item.kategori} • {item.pemain} pemain
-                    </p>
-                    <small>Status: {item.status}</small>
-                  </div>
-                  <button onClick={() => ubahStatus(item.id)}>
-                    {item.status === "Berlangsung" ? "Akhiri" : "Mulai"}
-                  </button>
+                  <div style={{ flex: 1 }}><strong>{item.nama}</strong><p>{item.kategori} • {item.pemain} pemain</p><small>Status: {item.status}</small></div>
+                  <button onClick={() => ubahStatus(item.id)}>{item.status === "Berlangsung" ? "Akhiri" : "Mulai"}</button>
                 </div>
               ))}
             </div>
@@ -831,105 +502,36 @@ function App() {
         {halaman === "buat" && (
           <section>
             <div className="content-card">
-              <div className="card-heading">
-                <div>
-                  <h3>Buat Kuis Baru</h3>
-                  <p>Tentukan nama kuis dan pilih soal.</p>
-                </div>
-                <span>📝</span>
-              </div>
-
+              <div className="card-heading"><div><h3>Buat Kuis Baru</h3><p>Tentukan nama kuis dan pilih soal.</p></div><span>📝</span></div>
               <form className="question-form" onSubmit={simpanKuis}>
                 <label>Nama Kuis</label>
-                <input
-                  value={formKuis.nama}
-                  onChange={(e) =>
-                    setFormKuis({ ...formKuis, nama: e.target.value })
-                  }
-                  placeholder="Masukkan nama kuis"
-                  required
-                />
-
+                <input value={formKuis.nama} onChange={(e) => setFormKuis({ ...formKuis, nama: e.target.value })} placeholder="Masukkan nama kuis" required />
                 <label>Kategori</label>
-                <select
-                  value={formKuis.kategori}
-                  onChange={(e) =>
-                    setFormKuis({ ...formKuis, kategori: e.target.value })
-                  }
-                >
-                  {kategori.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
+                <select value={formKuis.kategori} onChange={(e) => setFormKuis({ ...formKuis, kategori: e.target.value })}>
+                  {kategori.map((item) => <option key={item} value={item}>{item}</option>)}
                 </select>
-
                 <label>Durasi (menit)</label>
-                <input
-                  type="number"
-                  min="1"
-                  value={formKuis.durasi}
-                  onChange={(e) =>
-                    setFormKuis({ ...formKuis, durasi: e.target.value })
-                  }
-                  required
-                />
-
+                <input type="number" min="1" value={formKuis.durasi} onChange={(e) => setFormKuis({ ...formKuis, durasi: e.target.value })} required />
                 <h3>Pilih Soal</h3>
-                {soal.length === 0 ? (
-                  <p className="empty-note">
-                    Belum ada soal. Tambahkan soal terlebih dahulu.
-                  </p>
-                ) : (
-                  soal.map((item) => (
-                    <label
-                      className="question-item quiz-select-item"
-                      key={item.id}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={soalTerpilih.includes(item.id)}
-                        onChange={() => pilihSoal(item.id)}
-                      />
-                      <span>{item.pertanyaan}</span>
-                    </label>
-                  ))
-                )}
-
-                <p className="selected-count">
-                  {soalTerpilih.length} soal dipilih
-                </p>
-
-                <button type="submit" disabled={soal.length === 0}>
-                  Simpan Kuis
-                </button>
+                {soal.length === 0 ? <p className="empty-note">Belum ada soal. Tambahkan soal terlebih dahulu.</p> : soal.map((item) => (
+                  <label className="question-item quiz-select-item" key={item.id}>
+                    <input type="checkbox" checked={soalTerpilih.includes(item.id)} onChange={() => pilihSoal(item.id)} />
+                    <span>{item.pertanyaan}</span>
+                  </label>
+                ))}
+                <p className="selected-count">{soalTerpilih.length} soal dipilih</p>
+                <button type="submit" disabled={soal.length === 0}>Simpan Kuis</button>
               </form>
             </div>
-
             <div className="content-card">
               <h3>Kuis yang Dibuat</h3>
-              {daftarKuis.length === 0 ? (
-                <p className="empty-note">Belum ada kuis yang dibuat.</p>
-              ) : (
-                daftarKuis.map((item) => (
-                  <div className="activity" key={item.id}>
-                    <span className="activity-icon">📝</span>
-                    <div style={{ flex: 1 }}>
-                      <strong>{item.nama}</strong>
-                      <p>
-                        {item.kategori} • {item.jumlahSoal} soal • {item.durasi}{" "}
-                        menit
-                      </p>
-                    </div>
-                    <button
-                      className="cancel-button"
-                      onClick={() => hapusKuis(item.id)}
-                    >
-                      Hapus
-                    </button>
-                  </div>
-                ))
-              )}
+              {daftarKuis.length === 0 ? <p className="empty-note">Belum ada kuis yang dibuat.</p> : daftarKuis.map((item) => (
+                <div className="activity" key={item.id}>
+                  <span className="activity-icon">📝</span>
+                  <div style={{ flex: 1 }}><strong>{item.nama}</strong><p>{item.kategori} • {item.jumlahSoal} soal • {item.durasi} menit</p></div>
+                  <button className="cancel-button" onClick={() => hapusKuis(item.id)}>Hapus</button>
+                </div>
+              ))}
             </div>
           </section>
         )}
@@ -937,179 +539,63 @@ function App() {
         {halaman === "laporan" && (
           <section className="report-page">
             <div className="report-header">
-              <div>
-                <h1>Laporan Hasil Kuis</h1>
-                <p>Ringkasan nilai dan hasil pengerjaan kuis siswa.</p>
-                <span className="report-demo-note">
-                  Data contoh untuk tampilan laporan.
-                </span>
-              </div>
-              <div className="report-export">
-                <button className="report-excel" onClick={eksporCSV}>
-                  ↓ Export CSV
-                </button>
-                <button className="report-pdf" onClick={() => window.print()}>
-                  🖨 Cetak
-                </button>
-              </div>
+              <div><h1>Laporan Hasil Kuis</h1><p>Ringkasan nilai dan hasil pengerjaan kuis siswa.</p><span className="report-demo-note">Data contoh untuk tampilan laporan.</span></div>
+              <div className="report-export"><button className="report-excel" onClick={eksporCSV}>↓ Export CSV</button><button className="report-pdf" onClick={() => window.print()}>🖨 Cetak</button></div>
             </div>
-
             <div className="report-filters">
-              <label>
-                Filter Kelas
-                <select
-                  value={filterKelas}
-                  onChange={(e) => setFilterKelas(e.target.value)}
-                >
-                  <option value="Semua Kelas">Semua Kelas</option>
-                  {[...new Set(hasilKuis.map((item) => item.kelas))].map(
-                    (item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ),
-                  )}
+              <label>Filter Kelas
+                <select value={filterKelas} onChange={(e) => setFilterKelas(e.target.value)}>
+                  <option>Semua Kelas</option>
+                  {[...new Set(hasilKuis.map((item) => item.kelas))].map((item) => <option key={item}>{item}</option>)}
                 </select>
               </label>
-
-              <label>
-                Filter Kuis
-                <select
-                  value={filterKuis}
-                  onChange={(e) => setFilterKuis(e.target.value)}
-                >
-                  <option value="Semua Kuis">Semua Kuis</option>
-                  {[...new Set(hasilKuis.map((item) => item.kuis))].map(
-                    (item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ),
-                  )}
+              <label>Filter Kuis
+                <select value={filterKuis} onChange={(e) => setFilterKuis(e.target.value)}>
+                  <option>Semua Kuis</option>
+                  {[...new Set(hasilKuis.map((item) => item.kuis))].map((item) => <option key={item}>{item}</option>)}
                 </select>
               </label>
             </div>
-
             <div className="report-stats">
-              <article>
-                <span>Total Peserta</span>
-                <strong>{laporanTampil.length}</strong>
-                <small>Peserta kuis</small>
-              </article>
-              <article>
-                <span>Rata-rata Nilai</span>
-                <strong>{rataRata}</strong>
-                <small>Nilai rata-rata</small>
-              </article>
-              <article>
-                <span>Nilai Tertinggi</span>
-                <strong>{nilaiTertinggi}</strong>
-                <small>Nilai terbaik</small>
-              </article>
-              <article>
-                <span>Jumlah Lulus</span>
-                <strong>{jumlahLulus}</strong>
-                <small className="report-good">Nilai minimal 75</small>
-              </article>
+              <article><span>Total Peserta</span><strong>{laporanTampil.length}</strong><small>Peserta kuis</small></article>
+              <article><span>Rata-rata Nilai</span><strong>{rataRata}</strong><small>Nilai rata-rata</small></article>
+              <article><span>Nilai Tertinggi</span><strong>{nilaiTertinggi}</strong><small>Nilai terbaik</small></article>
+              <article><span>Jumlah Lulus</span><strong>{jumlahLulus}</strong><small className="report-good">Nilai minimal 75</small></article>
             </div>
-
             <div className="report-content-grid">
               <div className="report-panel">
-                <h2>Grafik Nilai Siswa</h2>
-                <p>Perbandingan nilai setiap peserta kuis.</p>
-
-                {laporanTampil.length === 0 ? (
-                  <p>Tidak ada data laporan.</p>
-                ) : (
+                <h2>Grafik Nilai Siswa</h2><p>Perbandingan nilai setiap peserta kuis.</p>
+                {laporanTampil.length === 0 ? <p>Tidak ada data laporan.</p> : (
                   <div className="bloom-chart">
                     {laporanTampil.map((item) => (
                       <div className="bloom-column" key={item.id}>
                         <strong>{item.nilai}</strong>
-                        <div
-                          className={`bloom-bar ${
-                            item.nilai < 75 ? "low" : ""
-                          }`}
-                          style={{ height: `${item.nilai}%` }}
-                        />
+                        <div className={`bloom-bar ${item.nilai < 75 ? "low" : ""}`} style={{ height: `${item.nilai}%` }} />
                         <span>{item.nama.split(" ")[0]}</span>
                       </div>
                     ))}
                   </div>
                 )}
-
-                <div className="report-recommendation">
-                  <strong>Ringkasan:</strong> {jumlahLulus} siswa lulus dan{" "}
-                  {jumlahTidakLulus} siswa belum lulus.
-                </div>
+                <div className="report-recommendation"><strong>Ringkasan:</strong> {jumlahLulus} siswa lulus dan {jumlahTidakLulus} siswa belum lulus.</div>
               </div>
-
               <div className="report-panel attention-panel">
-                <h2>Ringkasan Kelulusan</h2>
-                <p>Hasil berdasarkan nilai minimal 75.</p>
-
-                <div className="attention-student">
-                  <div className="attention-avatar">✓</div>
-                  <div>
-                    <strong>Siswa Lulus</strong>
-                    <p>Nilai 75 sampai 100</p>
-                  </div>
-                  <b>{jumlahLulus}</b>
-                </div>
-
-                <div className="attention-student">
-                  <div className="attention-avatar">!</div>
-                  <div>
-                    <strong>Belum Lulus</strong>
-                    <p>Nilai di bawah 75</p>
-                  </div>
-                  <b>{jumlahTidakLulus}</b>
-                </div>
+                <h2>Ringkasan Kelulusan</h2><p>Hasil berdasarkan nilai minimal 75.</p>
+                <div className="attention-student"><div className="attention-avatar">✓</div><div><strong>Siswa Lulus</strong><p>Nilai 75 sampai 100</p></div><b>{jumlahLulus}</b></div>
+                <div className="attention-student"><div className="attention-avatar">!</div><div><strong>Belum Lulus</strong><p>Nilai di bawah 75</p></div><b>{jumlahTidakLulus}</b></div>
               </div>
             </div>
-
             <div className="report-panel" style={{ marginTop: "22px" }}>
               <h2>Detail Hasil Kuis</h2>
               <div className="student-table-wrap">
                 <table className="student-table">
-                  <thead>
-                    <tr>
-                      <th>No</th>
-                      <th>Nama Siswa</th>
-                      <th>Kelas</th>
-                      <th>Nama Kuis</th>
-                      <th>Nilai</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
+                  <thead><tr><th>No</th><th>Nama Siswa</th><th>Kelas</th><th>Nama Kuis</th><th>Nilai</th><th>Status</th></tr></thead>
                   <tbody>
-                    {laporanTampil.length === 0 ? (
-                      <tr>
-                        <td colSpan="6" className="table-empty">
-                          Tidak ada data laporan.
-                        </td>
+                    {laporanTampil.length === 0 ? <tr><td colSpan="6" className="table-empty">Tidak ada data laporan.</td></tr> : laporanTampil.map((item, index) => (
+                      <tr key={item.id}>
+                        <td>{index + 1}</td><td className="student-name">{item.nama}</td><td>{item.kelas}</td><td>{item.kuis}</td><td>{item.nilai}</td>
+                        <td><span className={item.nilai >= 75 ? "account-active" : "account-pending"}>{item.nilai >= 75 ? "Lulus" : "Belum Lulus"}</span></td>
                       </tr>
-                    ) : (
-                      laporanTampil.map((item, index) => (
-                        <tr key={item.id}>
-                          <td>{index + 1}</td>
-                          <td className="student-name">{item.nama}</td>
-                          <td>{item.kelas}</td>
-                          <td>{item.kuis}</td>
-                          <td>{item.nilai}</td>
-                          <td>
-                            <span
-                              className={
-                                item.nilai >= 75
-                                  ? "account-active"
-                                  : "account-pending"
-                              }
-                            >
-                              {item.nilai >= 75 ? "Lulus" : "Belum Lulus"}
-                            </span>
-                          </td>
-                        </tr>
-                      ))
-                    )}
+                    ))}
                   </tbody>
                 </table>
               </div>

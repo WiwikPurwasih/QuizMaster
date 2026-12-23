@@ -9,6 +9,7 @@ import {
 import StatCard from "./components/StatCard";
 import HostGame from "./HostGame";
 import JoinGame from "./JoinGame";
+import SesiGamePanel from "./SesiGamePanel";
 
 function App() {
   const [halaman, setHalaman] = useState("dashboard");
@@ -889,33 +890,12 @@ function App() {
         )}
 
         {halaman === "sesi" && (
-          <section>
-            <div className="content-card">
-              <div className="card-heading">
-                <div>
-                  <h3>Sesi Game</h3>
-                  <p>Daftar aktivitas permainan kuis.</p>
-                </div>
-                <span>🎮</span>
-              </div>
-
-              {sesiGame.map((item) => (
-                <div className="activity" key={item.id}>
-                  <span className="activity-icon">🎯</span>
-                  <div style={{ flex: 1 }}>
-                    <strong>{item.nama}</strong>
-                    <p>
-                      {item.kategori} • {item.pemain} pemain
-                    </p>
-                    <small>Status: {item.status}</small>
-                  </div>
-                  <button onClick={() => ubahStatus(item.id)}>
-                    {item.status === "Berlangsung" ? "Akhiri" : "Mulai"}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
+          <SesiGamePanel
+            sesiGame={sesiGame}
+            setSesiGame={setSesiGame}
+            daftarKuis={daftarKuis}
+            kelas={kelas}
+          />
         )}
 
 {halaman === "host" && (
@@ -926,7 +906,6 @@ function App() {
          }))}
        />
      )}
-
      {halaman === "join" && <JoinGame />}
 
         {halaman === "buat" && (

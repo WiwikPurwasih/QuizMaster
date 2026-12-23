@@ -7,6 +7,8 @@ import {
   hapusKategori as hapusKategoriAPI,
 } from "./api/kategori";
 import StatCard from "./components/StatCard";
+import HostGame from "./HostGame";
+import JoinGame from "./JoinGame";
 
 function App() {
   const [halaman, setHalaman] = useState("dashboard");
@@ -20,6 +22,8 @@ function App() {
     { id: "buat", label: "Buat Kuis", icon: "📝" },
     { id: "laporan", label: "Laporan", icon: "📊" },
     { id: "pengaturan", label: "Pengaturan", icon: "⚙️" },
+    { id: "host", label: "Smartboard", icon: "📺" },
+    { id: "join", label: "Gabung Siswa", icon: "📱" },
   ];
 
   const [soal, setSoal] = useState([]);
@@ -913,6 +917,17 @@ function App() {
             </div>
           </section>
         )}
+
+{halaman === "host" && (
+       <HostGame
+         soalList={soal.map((s) => ({
+           pertanyaan: s.pertanyaan,
+           opsi: [s.a, s.b, s.c, s.d],
+         }))}
+       />
+     )}
+
+     {halaman === "join" && <JoinGame />}
 
         {halaman === "buat" && (
           <section>

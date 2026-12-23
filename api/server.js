@@ -49,6 +49,8 @@ app.get("/api/test-db", (req, res) => {
 app.use("/api/kategori", kategoriRoutes);
 app.use("/api/kuis", kuisRoutes);
 app.use("/api/soal", soalRoutes);
+const sesiRoutes = require("./routes/sesi");
+app.use("/api/sesi", sesiRoutes);
 
 // ================================
 // MENJALANKAN SERVER
